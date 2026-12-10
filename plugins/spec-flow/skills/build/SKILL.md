@@ -1,0 +1,82 @@
+---
+name: build
+description: "Use when a spec-flow plan is approved and its tasks must be implemented: « implémente le plan », « lance le build », « reprends l'implémentation », /spec-flow:build. Runs each task with a fresh goldfish implementer that writes the tests first, has each diff reviewed by another goldfish, tracks each task as todo, in-progress, blocked or done in the plan, and resumes at the first task that is not done."
+argument-hint: <feature>
+---
+
+# Implémentation tâche par tâche
+
+Tu es l'éléphant. Tu n'écris pas le code toi-même : un poisson rouge implémente chaque tâche à partir du plan seul. S'il bloque, c'est le plan qui est incomplet (P3).
+
+Avant tout, lis `../review/references/goldfish-protocol.md` (chemin relatif au dossier de ce skill).
+
+## 1. Entrée
+
+1. Lis `docs/specs/<feature>/plan.md`. S'il manque ou n'est pas en `status: approved`, dis-le, donne `/spec-flow:plan <feature>` et arrête-toi.
+2. Vérifie que la branche courante est celle du champ `branch` du brief. Sinon, dis-le, donne la commande `git switch <branche>` et arrête-toi.
+3. Si le front matter du plan n'a pas de champ `base`, ajoute `base: <sha de HEAD>`. Le contrôle de dérive compare le code à ce commit.
+4. Demande une fois si tu dois commiter après chaque tâche validée. Sans accord explicite, tu ne commites pas.
+
+## 2. Photographier l'arbre de travail
+
+Pour isoler le diff d'une tâche sans commiter, prends une photo de l'arbre de travail, fichiers non suivis compris, sans toucher à l'index du repo :
+
+```zsh
+idx=$(mktemp -u); GIT_INDEX_FILE=$idx git add -A && GIT_INDEX_FILE=$idx git write-tree; rm -f $idx
+```
+
+La commande affiche un sha d'arbre. Le diff d'une tâche est `git diff <arbre avant> <arbre après>`.
+
+## 3. Boucle des tâches
+
+Chaque tâche du plan porte un champ `Status`. Toi seul le changes, toujours dans le plan, au moment indiqué :
+
+| Status | Sens | Passage |
+|---|---|---|
+| `todo` | Pas commencée | État initial |
+| `in-progress` | Un implémenteur travaille dessus | Juste avant de lancer l'implémenteur (étape 2) |
+| `blocked` | Elle attend une décision hors de la boucle | Trou dans la spec (étape 3), ou deux échecs de relecture (étape 5) |
+| `done` | Implémentée, relue, vérifiée par toi | Étape 7 |
+
+Pas de parallélisme : les tâches partagent l'arbre de travail.
+
+### 3.1 Reprise
+
+Prends les tâches dans l'ordre et regarde la première qui n'est pas `done` :
+- **`todo`** : traite-la (3.2).
+- **`in-progress`** : une session précédente s'est interrompue pendant cette tâche. L'arbre de travail peut contenir un travail partiel. Montre à l'utilisateur `git diff --stat <Started from> <photo actuelle>`, puis propose de relancer un implémenteur sur l'état actuel, en gardant `Started from` comme photo avant. Ne jette jamais le travail partiel de toi-même : si l'utilisateur veut repartir de zéro, il le fait.
+- **`blocked`** : lis sa ligne `Blocked by`. Dis à l'utilisateur ce qui bloque et ce qui doit se passer avant (spec, plan, décision). Arrête-toi : les tâches suivantes peuvent dépendre d'elle.
+
+### 3.2 Traiter une tâche `Tnn`
+
+1. **Photo avant.** Prends une photo. Passe la tâche à `- Status: in-progress` et ajoute sous elle `- Started from: <sha d'arbre>`.
+2. **Implémenteur.** Lance l'agent `spec-flow:implementer` (P2) :
+   - standard : aucun ;
+   - cible : `<chemin absolu du plan>`, task `Tnn` only ;
+   - fichiers lisibles : la spec et tout le repo.
+3. **Bloqué.** Si l'implémenteur répond `BLOCKED`, sa question montre un trou :
+   - **dans le plan** : corrige la tâche, avec l'utilisateur si le choix lui revient, puis relance un nouvel implémenteur depuis la même photo avant. La tâche reste `in-progress`.
+   - **dans la spec** : applique P4. Passe la tâche à `- Status: blocked` et ajoute `- Blocked by: <la question, ou le Q-nn ajouté à la spec>`. Avec l'accord de l'utilisateur, corrige la spec et repasse-la en `status: draft`, ainsi que le plan. Arrête la boucle et donne `/spec-flow:flow <feature>`.
+4. **Photo après**, puis relecteur. Écris le diff `git diff <arbre avant> <arbre après>` dans le fichier `<feature>-Tnn.diff` (P2, « Fichier de diff »). Lance l'agent `spec-flow:task-reviewer` :
+   - standard : `../review/references/standards/plan-standard.md` ;
+   - cible : `<chemin absolu du plan>`, task `Tnn` only ;
+   - fichiers lisibles : la spec et tout le repo ;
+   - fichier de diff : `<chemin absolu du fichier de diff>`.
+5. **Verdict FAIL.** Écris son message final tel quel dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`. Relance un nouvel implémenteur, en ajoutant ce fichier à son prompt comme fichier à relire. Refais l'étape 4. Après deux échecs, passe la tâche à `- Status: blocked`, ajoute `- Blocked by: review failed twice, see <chemin du dernier rapport>`, montre les constats à l'utilisateur et arrête-toi.
+6. **Vérifier toi-même.** Lance les tests de la tâche et les checks du plan. Ne passe rien à `done` sur la foi d'un rapport.
+7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite si l'utilisateur l'a demandé à l'étape 1.4.
+8. **Une ligne pour l'utilisateur** : la tâche, son nouveau statut, les fichiers touchés, les Minor laissés ouverts.
+
+Une tâche `blocked` pour deux échecs de relecture redevient `todo` quand l'utilisateur a décidé quoi faire : corriger la tâche, la découper, ou remonter à la spec.
+
+## 4. Fin
+
+Quand toutes les tâches sont `done`, vérifie chaque ligne de la section « Definition of Done » du plan, toi-même, par sa commande ou par un diff :
+- les tests et les checks : lance les commandes de « Commands » et montre leur résultat réel ;
+- les identifiants de scénario : cherche chaque `SC-nn` de la spec dans les tests ;
+- les fichiers : prends une photo et compare `git diff --name-only <base> <photo> -- . ':!docs/specs/<feature>'` à « Files to touch » ;
+- les dépendances : compare les manifestes de dépendances du repo entre `<base>` et la photo à la section 4.2 de la spec.
+
+Coche une ligne seulement quand sa vérification passe. Si une ligne échoue, ne passe pas à la suite : trouve la tâche en cause, repasse-la à `todo`, et reprends l'étape 3 pour elle. Un fichier modifié hors de « Files to touch » sans raison se retire ; s'il est nécessaire, le plan doit l'ajouter, avec l'accord de l'utilisateur.
+
+Termine par la commande suivante : `/spec-flow:drift <feature>`.

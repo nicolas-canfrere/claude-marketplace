@@ -28,6 +28,7 @@ claude plugin install <plugin-name>@nicolas-canfrere
 | [`risk-review`](plugins/risk-review) | Rate how risky a PHP/Symfony change is to merge or deploy, and what to check first |
 | [`asyncapi-doc`](plugins/asyncapi-doc) | Reverse-document the RabbitMQ flows of a legacy PHP service into a validated AsyncAPI file |
 | [`daily`](plugins/daily) | Write the daily note of the Obsidian vault from the Claude Code sessions of the day |
+| [`spec-flow`](plugins/spec-flow) | Take a feature from idea to code through a written spec, reviewed by fresh subagents |
 
 ### new-tab
 
@@ -86,6 +87,25 @@ Requirements: Node.js, for `npx @asyncapi/cli validate`; without it, the skill f
 Writes `6_DAILY/YYYY-MM-DD.md` in the Obsidian vault from the Claude Code sessions of the day (today by default). A bundled script (`scripts/extract.py`, Python 3 standard library) reduces each session active that day to its prompts and last answers, without the subagent transcripts. The note groups the work by subject, not by session. Each subject gets what was done, the decisions, the PRs, the traps, what is left, and the sessions to resume. The note links each subject to its vault project. If the note exists, the skill replaces only the `## Avec Claude` and `## À reprendre demain` sections.
 
 Requirements: the vault path is fixed in `SKILL.md` (`/home/nicolas/Documents/VAULT`).
+
+### spec-flow
+
+```
+/spec-flow:flow [feature]
+```
+
+Takes a feature from idea to code through a written spec, with the elephant and goldfish model. The main session (the elephant) keeps the context and writes. Plugin agents with no memory of the conversation (the goldfish) review each document cold: a question from a goldfish shows a gap in the document. The user approves each gate. `flow` finds the stage of the feature from its files in `docs/specs/<feature>/` and runs the next skill:
+
+- `frame`: creates the feature branch and writes the brief;
+- `spec`: writes the spec with invariants (`INV`), scenarios (`SC`), contracts (`CON`) and decisions (`DEC`);
+- `review`: runs the goldfish reviewers in parallel and loops until no Blocker or Major remains;
+- `plan`: writes test-first tasks that cite the spec ids, then the traceability matrix;
+- `build`: runs one goldfish implementer and one goldfish reviewer per task, and tracks each task as `todo`, `in-progress`, `blocked` or `done`;
+- `drift`: compares the delivered code with the approved spec.
+
+The spec is the only source of truth: a gap found in the plan or the code goes back to the spec first. The plugin calls no Superpowers or EGM skill. Reviewers run on Haiku with read-only tools, the implementer runs on Opus. The full documentation is in [`plugins/spec-flow/README.md`](plugins/spec-flow/README.md), in French.
+
+Requirements: git, and a session on Fable for the elephant (`claude --model fable`).
 
 ## Structure
 

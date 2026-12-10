@@ -59,6 +59,15 @@
       },
       "source": "./plugins/daily",
       "category": "productivity"
+    },
+    {
+      "name": "spec-flow",
+      "description": "Take a feature from idea to code through a written spec: the elephant session drafts with full context, fresh goldfish subagents review without it, and the user decides at each gate",
+      "author": {
+        "name": "Nicolas Canfrere"
+      },
+      "source": "./plugins/spec-flow",
+      "category": "development"
     }
   ]
 }

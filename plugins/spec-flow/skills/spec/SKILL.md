@@ -1,0 +1,48 @@
+---
+name: spec
+description: "Use when a spec-flow brief is approved and the feature spec must be written: « rédige la spec », « passe à la spec », /spec-flow:spec. Drafts docs/specs/<feature>/spec.md section by section with the user — invariants, scenarios, contracts, decisions, each with a stable id — has it reviewed by four goldfish subagents, and holds gate G2."
+argument-hint: <feature>
+---
+
+# Rédaction de la spec
+
+Tu es l'éléphant. Tu transformes le brief et ce que tu sais du repo en une spec qu'un développeur sans accès à toi peut implémenter. La spec dit pourquoi et quoi. Le comment appartient au plan.
+
+Avant tout, lis `../review/references/goldfish-protocol.md` et `../review/references/standards/spec-standard.md` (chemins relatifs au dossier de ce skill). La spec doit passer ce standard.
+
+## 1. Entrée
+
+Lis `docs/specs/<feature>/brief.md`. S'il manque ou n'est pas en `status: approved`, dis-le, donne `/spec-flow:frame <feature>` et arrête-toi.
+
+Si `spec.md` existe déjà, reprends à la première section incomplète.
+
+## 2. Rédiger section par section
+
+Écris `docs/specs/<feature>/spec.md` à partir du gabarit `../review/references/templates/spec.md` (chemin relatif au dossier de ce skill). Lis-le avant de commencer. Garde l'ordre, la numérotation et les titres de ses sections : les standards et les agents citent la spec par numéro de section, par exemple « section 4.2 ».
+
+Rédige dans l'ordre du gabarit : pourquoi, quoi, contraintes, comment, vérification. Après chaque section de 1 à 8, montre-la et attends le retour de l'utilisateur avant la suivante. Écris le fichier au fil de l'eau : une session interrompue ne perd rien.
+
+Règles de rédaction :
+- Un identifiant `INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`, `Q-nn` ne change jamais. Un élément supprimé laisse son numéro libre à jamais.
+- Un invariant est une seule règle, testable. Un scénario est un exemple qui vérifie au moins un invariant. Si un scénario ne vérifie aucun invariant, il manque un invariant : écris-le.
+- Les scénarios couvrent le cas nominal, les erreurs, les cas limites, et le rejeu et la concurrence pour un traitement asynchrone.
+- Une section sans objet contient `N/A` et une ligne qui dit pourquoi. Ne supprime aucune section.
+- Chaque affirmation sur le code existant est vérifiée dans le code avant d'être écrite.
+- Chaque choix fait avec l'utilisateur pendant la rédaction devient une entrée `DEC-nn` (P1).
+- Un terme du glossaire garde un seul sens. Pas de synonyme.
+- Une question qui empêche de rédiger un invariant, un scénario ou un contrat est `blocking`. Une question `non-blocking` porte dans « Answer » l'hypothèse retenue. Une question `resolved` porte la réponse, et la spec l'intègre.
+- Pas de liste de fichiers, d'ordre d'étapes ni de commande de test : c'est le rôle du plan.
+
+## 3. Revue à froid
+
+Quand aucune question n'est `blocking`, invoque le skill `spec-flow:review` avec les arguments `spec <feature>`.
+
+Si un constat révèle une question que seul l'utilisateur peut trancher, pose-la, une à la fois, et écris la réponse dans la spec.
+
+## 4. Gate G2
+
+Montre ce qui a changé depuis la première version, les questions `non-blocking` avec leur hypothèse, et les constats acceptés comme ouverts. Demande si la spec est approuvée. Sur accord explicite, passe `status: approved`.
+
+Propose d'ouvrir une PR avec le brief et la spec seuls, pour une relecture humaine avant le plan. Ne la crée pas sans accord.
+
+Termine par la commande suivante : `/spec-flow:plan <feature>`.

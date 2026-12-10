@@ -1,0 +1,26 @@
+# Plan standard
+
+This standard defines when an implementation plan is faithful to its approved spec and ready for execution.
+
+## Core principle
+
+The spec is the only source of truth. A plan passes if it implements every invariant and scenario of the spec, changes none of them, and lets an implementer with no memory execute each task alone.
+
+## Requirements
+
+* **Scenario coverage**: Each scenario `SC-nn` of the spec has a task with a test whose name or annotation carries the id.
+* **Invariant coverage**: Each invariant `INV-nn` of the spec is checked by at least one test of the plan, directly or through a scenario.
+* **No extra scope**: Each task traces to at least one `INV-nn`, `SC-nn` or `CON-nn` of the spec.
+* **Identical contracts**: Fields, types, error cases, message schemas and versions match the contracts `CON-nn` of the spec exactly.
+* **Respected decisions**: Patterns, libraries, persistence and error strategy match the decisions `DEC-nn` of the spec.
+* **Allowed dependencies only**: The plan adds no dependency that the spec does not allow.
+* **Bounded files**: The section "Files to touch" lists each file of each task, with the ids that justify it. The section "Files not to touch" lists the files and folders near the change that the tasks must leave unchanged, or `None` with one line that says why.
+* **Test strategy**: The plan gives each test level, its location and the ids that it covers.
+* **Definition of Done**: The plan gives a checklist that a command or a diff can verify.
+* **Traceability**: Each task cites the ids that it implements.
+* **Self-contained tasks**: Each task gives the files to create or change, the test cases to write first, the commands to run, and the expected result. A task does not refer to another task for information that it needs.
+* **Order**: A task depends only on tasks above it.
+
+## Failure rule
+
+A plan that changes a contract, an invariant or a decision of the spec fails, even if the change looks better. The change must go through the spec first.
