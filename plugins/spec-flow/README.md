@@ -532,7 +532,8 @@ sequenceDiagram
 1. Le plan doit être approuvé.
 2. L'éléphant vérifie que tu es sur la branche du champ `branch` du brief. Sinon, il donne la commande `git switch` et s'arrête.
 3. Il écrit `base: <sha de HEAD>` dans le front matter du plan. C'est la référence du contrôle de dérive.
-4. Il te demande une fois s'il doit commiter après chaque tâche validée. Sans accord explicite, il ne commite pas.
+4. Il lance une fois toute la suite de tests. Les tests en échec deviennent les échecs connus. S'il y en a, il te les montre et te demande s'il faut continuer avec eux.
+5. Il annonce qu'il commitera après chaque tâche validée. Si tu refuses, il ne commite pas.
 
 **La photo de l'arbre de travail.** Pour isoler le diff d'une tâche sans commiter, l'éléphant photographie l'arbre de travail avant et après la tâche :
 
@@ -559,8 +560,9 @@ flowchart TD
     B --> R[task-reviewer<br/>poisson rouge]
     R -->|FAIL, moins de 2 échecs| W[écrire reviews/build-Tnn-round-k.md] --> I
     R -->|FAIL, 2 échecs| U([status: blocked<br/>l'utilisateur décide])
-    R -->|PASS| V[l'éléphant lance lui-même<br/>tests et checks]
-    V --> K[status: done<br/>commit si demandé]
+    R -->|PASS| V[l'éléphant lance lui-même<br/>toute la suite et les checks]
+    V -->|nouvel échec| W
+    V --> K[status: done<br/>commit, sauf refus]
     K --> N([tâche suivante])
 ```
 
@@ -585,7 +587,7 @@ flowchart TD
 2. **Le cas `BLOCKED`** signale un trou. S'il est dans le plan (P3), l'éléphant corrige la tâche, puis relance un nouvel implémenteur à partir de la même photo. La tâche reste `in-progress`. S'il est dans la spec (P4), la tâche passe à `blocked`, la spec et le plan repassent en `draft`, et la boucle s'arrête.
 3. **Le relecteur** (agent `spec-flow:task-reviewer`) lit la tâche, les éléments de spec cités et le fichier de diff. Il ne lance rien : c'est l'éléphant qui lance les tests, à l'étape 5. Il vérifie aussi trois points : les fichiers modifiés restent dans la liste, aucun invariant n'est cassé, aucune dépendance interdite n'est ajoutée. Son verdict est FAIL s'il trouve un Blocker ou un Major.
 4. **Le cas FAIL.** L'éléphant écrit le rapport dans un fichier. Un nouvel implémenteur reçoit ce fichier comme rapport à corriger en premier. Après deux échecs, la tâche passe à `blocked`, et l'éléphant s'arrête et te montre les constats.
-5. **La vérification.** L'éléphant ne passe rien à `done` sur la foi d'un rapport. Il lance lui-même les tests de la tâche et les checks du plan.
+5. **La vérification.** L'éléphant ne passe rien à `done` sur la foi d'un rapport. Il lance lui-même toute la suite de tests et les checks. Une régression se voit donc à la tâche qui la cause, pas à la Definition of Done. Un test en échec qui n'est pas un échec connu compte comme un verdict FAIL.
 6. **Le compte rendu.** Une ligne par tâche : les fichiers touchés et les Minor laissés ouverts.
 
 Les tâches passent une par une, sans parallélisme, parce qu'elles partagent l'arbre de travail.

@@ -15,7 +15,8 @@ Avant tout, lis `../review/references/goldfish-protocol.md` (chemin relatif au d
 1. Lis `docs/specs/<feature>/plan.md`. S'il manque ou n'est pas en `status: approved`, dis-le, donne `/spec-flow:plan <feature>` et arrête-toi.
 2. Vérifie que la branche courante est celle du champ `branch` du brief. Sinon, dis-le, donne la commande `git switch <branche>` et arrête-toi.
 3. Si le front matter du plan n'a pas de champ `base`, ajoute `base: <sha de HEAD>`. Le contrôle de dérive compare le code à ce commit.
-4. Demande une fois si tu dois commiter après chaque tâche validée. Sans accord explicite, tu ne commites pas.
+4. Lance une fois toute la suite de tests de « Commands ». Note les tests en échec : ce sont les échecs connus. S'il y en a, montre-les à l'utilisateur et demande s'il faut continuer avec eux.
+5. Annonce que tu commites après chaque tâche validée. Si l'utilisateur refuse, tu ne commites pas.
 
 ## 2. Photographier l'arbre de travail
 
@@ -63,8 +64,8 @@ Prends les tâches dans l'ordre et regarde la première qui n'est pas `done` :
    - fichiers lisibles : la spec et tout le repo ;
    - fichier de diff : `<chemin absolu du fichier de diff>`.
 5. **Verdict FAIL.** Écris son message final tel quel dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`. Relance un nouvel implémenteur, en ajoutant ce fichier à son prompt comme fichier à relire. Refais l'étape 4. Après deux échecs, passe la tâche à `- Status: blocked`, ajoute `- Blocked by: review failed twice, see <chemin du dernier rapport>`, montre les constats à l'utilisateur et arrête-toi.
-6. **Vérifier toi-même.** Lance les tests de la tâche et les checks du plan. Ne passe rien à `done` sur la foi d'un rapport.
-7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite si l'utilisateur l'a demandé à l'étape 1.4.
+6. **Vérifier toi-même.** Lance toute la suite de tests et les checks de « Commands ». Ne passe rien à `done` sur la foi d'un rapport. Un test en échec qui n'est pas un échec connu (étape 1.4) compte comme un verdict FAIL : écris la sortie de la commande dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`, puis suis l'étape 5 à partir de la relance de l'implémenteur. Cet échec compte dans les deux échecs de l'étape 5.
+7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite les changements de la tâche et le plan, sauf si l'utilisateur a refusé à l'étape 1.5. Le message suit la convention du repo et cite `Tnn`.
 8. **Une ligne pour l'utilisateur** : la tâche, son nouveau statut, les fichiers touchés, les Minor laissés ouverts.
 
 Une tâche `blocked` pour deux échecs de relecture redevient `todo` quand l'utilisateur a décidé quoi faire : corriger la tâche, la découper, ou remonter à la spec.
