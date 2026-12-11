@@ -14,7 +14,7 @@ Avant tout, lis `../review/references/goldfish-protocol.md` (chemin relatif au d
 
 1. Prends le nom court de la feature en argument, en kebab-case. S'il manque, propose-en un et continue.
 2. Si `docs/specs/<feature>/brief.md` existe déjà, lis-le et reprends là où il s'est arrêté. Ne repars pas de zéro.
-3. Lis les règles du repo : `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ADRs. Relève la stack, les commandes de test et de qualité, les conventions.
+3. Lis les règles du repo : `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ADRs, configuration de la CI. Relève la stack, les commandes de test et de qualité, le lancement en local, les règles de contribution, les conventions. Tu les écriras dans la section « Repository tooling » du brief (étape 4).
 4. Si la demande est un bugfix, un refactor local ou un changement de quelques lignes, dis que ce flow est disproportionné et arrête-toi.
 5. Place-toi sur la branche de la feature, avant d'explorer et d'écrire quoi que ce soit (étape 1.5 ci-dessous).
 
@@ -55,6 +55,8 @@ Puis propose deux ou trois approches, avec leurs coûts et ta recommandation. L'
 Écris `docs/specs/<feature>/brief.md` à partir du gabarit `../review/references/templates/brief.md` (chemin relatif au dossier de ce skill). Lis-le avant de commencer.
 
 N'y mets que ce que l'utilisateur a dit ou ce que le repo prouve. Une supposition de ta part va dans « Open questions ».
+
+Remplis la section « Repository tooling » avec le relevé de l'étape 1.3. Chaque ligne cite sa source. Ce que le repo ne fournit pas porte `none found` : ne l'invente pas.
 
 ## 5. Revue à froid
 

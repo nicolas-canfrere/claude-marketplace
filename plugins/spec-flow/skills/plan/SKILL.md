@@ -20,7 +20,7 @@ Si `plan.md` existe déjà, c'est une révision après un changement de la spec 
 - une tâche `blocked` dont la cause est levée repasse à `todo`. Retire sa ligne `Blocked by` ;
 - repasse le plan en `status: draft`, puis reprends à l'étape 3.
 
-Relève dans le repo les commandes exactes : un fichier de test, toute la suite, chaque outil de qualité (analyse statique, style, contrats). Relève les niveaux de test qui existent et leur emplacement. Lis un test existant de la même zone pour reprendre sa structure et la façon dont il porte un nom ou une annotation.
+Lis la section « Repository tooling » du brief. Reprends ses commandes dans « Commands », après avoir vérifié chacune dans le repo. Corrige une commande fausse dans le brief, et complète une ligne `none found` si le repo fournit la commande. Relève les niveaux de test qui existent et leur emplacement. Lis un test existant de la même zone pour reprendre sa structure et la façon dont il porte un nom ou une annotation.
 
 ## 2. Écrire le plan
 

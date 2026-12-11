@@ -173,7 +173,7 @@ Les documents s'écrivent dans la langue de la documentation existante du repo. 
 
 | Fichier | Contenu | Qui l'écrit | Qui le lit |
 |---|---|---|---|
-| `brief.md` | Le problème, les utilisateurs, le critère de succès, le périmètre, les contraintes, l'approche retenue et les approches écartées, le code concerné | L'éléphant (`frame`) | `brief-challenger`, puis l'éléphant (`spec`) |
+| `brief.md` | Le problème, les utilisateurs, le critère de succès, le périmètre, les contraintes, l'approche retenue et les approches écartées, l'outillage du repo, le code concerné | L'éléphant (`frame`) | `brief-challenger`, puis l'éléphant (`spec`) |
 | `spec.md` | La seule source de vérité de la feature (voir ci-dessous) | L'éléphant (`spec`) | Tous les poissons rouges qui suivent |
 | `plan.md` | Le comment : commandes, stratégie de test, fichiers à toucher et à ne pas toucher, Definition of Done, tâches `T01`, `T02`… | L'éléphant (`plan`) | `plan-spec-auditor`, `traceability`, l'implémenteur, `task-reviewer` |
 | `plan-traceability.md` | Une ligne par invariant et par scénario : tâches, tests, statut `covered`, `partial` ou `missing` | Le poisson rouge `traceability` | L'éléphant et l'utilisateur, à la gate G3 |
@@ -373,7 +373,7 @@ L'éléphant ne passe jamais un `status` à `approved` de lui-même. Il le fait 
 1. **Point de départ.**
    - Il prend ou propose le nom de la feature.
    - Si un brief existe déjà, il le reprend au lieu de repartir de zéro.
-   - Il lit les règles du repo (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ADRs) pour relever la stack, les commandes et les conventions.
+   - Il lit les règles du repo (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, ADRs, configuration de la CI) pour relever la stack, les commandes de test et de qualité, le lancement en local, les règles de contribution et les conventions. Ce relevé va dans la section « Repository tooling » du brief, chaque ligne avec sa source, ou `none found`. Il survit ainsi à la session (P1), et `plan` le reprend au lieu de le refaire.
    - Si la demande est trop petite pour le flow, il s'arrête.
    - **Il se place sur la branche de la feature**, avant d'explorer et d'écrire quoi que ce soit. Voir ci-dessous.
 2. **Explorer avant de demander.** L'éléphant lit lui-même le code de la zone : les points d'entrée, les modules voisins, une feature comparable. Il cherche ce qui peut être réutilisé et note chaque fait avec son `path:line`. Il ne pose jamais une question dont la réponse est dans le repo.
@@ -476,8 +476,7 @@ sequenceDiagram
 
 **Fonctionnement.**
 
-1. **Vérifier l'entrée** : la spec doit être approuvée. L'éléphant relève dans le repo :
-   - les commandes exactes : un fichier de test, toute la suite, chaque outil de qualité ;
+1. **Vérifier l'entrée** : la spec doit être approuvée. L'éléphant reprend les commandes de la section « Repository tooling » du brief, après les avoir vérifiées dans le repo. Il corrige une commande fausse dans le brief. Il relève aussi dans le repo :
    - les niveaux de test et leur emplacement ;
    - un test existant de la zone, pour reprendre sa structure et sa façon de porter un nom ou une annotation.
 
@@ -625,6 +624,7 @@ Une case qui échoue renvoie à la tâche en cause, qui repasse à `todo`. Un fi
      - `behaviour` : le code ne fait pas ce que dit un scénario ;
      - `decision` : le code s'écarte d'une décision ;
      - `dependency` : une dépendance non autorisée par la section 4.2 ;
+     - `convention` : du code qui casse une convention de la section 4.1 ou une règle du repo ;
      - `undocumented` : du code qu'aucun identifiant ne décrit.
    - Il ne dit pas qui a raison.
 4. **Arbitrage.** L'éléphant vérifie chaque preuve, puis recommande, pour chaque `Xn` :
@@ -653,7 +653,7 @@ Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, 
 
 | Agent | Étape | Il joue | Il lit | Il cherche |
 |---|---|---|---|---|
-| `brief-challenger` | frame | Un product engineer qui doit écrire la spec à partir du brief | Le brief, le repo | Les hypothèses implicites, un problème flou, un succès flou, un périmètre flou, les affirmations fausses sur le repo |
+| `brief-challenger` | frame | Un product engineer qui doit écrire la spec à partir du brief | Le brief, le repo | Les hypothèses implicites, un problème flou, un succès flou, un périmètre flou, les affirmations fausses sur le repo, l'outillage du repo manquant ou sans source |
 | `naive-reader` | spec | Un développeur arrivé aujourd'hui, qui doit expliquer la feature demain | **La spec seule** | Les termes non définis, les contradictions, les ambiguïtés, les renvois implicites (« comme discuté »), les synonymes. Il commence par résumer la feature en trois phrases. S'il n'y arrive pas, c'est un Blocker |
 | `design-critic` | spec | Un architecte qui maintiendra la feature cinq ans | La spec, le code cité | Les décisions sans raison, une alternative plus simple, le périmètre superflu, les objectifs non couverts, le couplage caché, les modes de panne |
 | `codebase-auditor` | spec | Quelqu'un qui connaît le repo | La spec, tout le repo | Les affirmations fausses sur le code, la réutilisation manquée, les conventions cassées, les liens faux du glossaire vers le code, les appelants et les consommateurs oubliés. **Une preuve `path:line` obligatoire** |
@@ -661,8 +661,8 @@ Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, 
 | `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, une Definition of Done invérifiable, les tâches qui ne tiennent pas seules, le mauvais ordre |
 | `traceability` | plan | Un ingénieur qualité | **La spec et le plan seuls** | Il produit la matrice `INV` et `SC` → tâches → tests |
 | `implementer` | build | Un développeur qui reçoit une tâche | La tâche, la spec, le repo | Il implémente, test d'abord, dans les fichiers listés, sans casser d'invariant ni ajouter de dépendance interdite, ou il répond `BLOCKED` |
-| `task-reviewer` | build | Un relecteur qui ignore l'intention de l'implémenteur | La tâche, la spec, le diff | Une tâche non faite, une dérive de contrat, un invariant cassé, du périmètre en trop, un fichier hors liste, une dépendance interdite, des tests faibles ou sans identifiant, la dette de design que le remaniement aurait dû retirer, un remaniement qui change le comportement, des défauts, des conventions cassées |
-| `drift-auditor` | drift | Un comparateur neutre | La spec, le diff depuis `base`, le repo **sans le plan** | Le code manquant, les scénarios sans test, les invariants cassés, les écarts de contrat, de comportement, de décision ou de dépendance, le code non documenté |
+| `task-reviewer` | build | Un relecteur qui ignore l'intention de l'implémenteur | La tâche, la spec, le diff, les règles du repo | Une tâche non faite, une dérive de contrat, un invariant cassé, du périmètre en trop, un fichier hors liste, une dépendance interdite, des tests faibles ou sans identifiant, la dette de design que le remaniement aurait dû retirer, un remaniement qui change le comportement, des défauts, des conventions cassées |
+| `drift-auditor` | drift | Un comparateur neutre | La spec, le diff depuis `base`, les règles du repo, le repo **sans le plan** | Le code manquant, les scénarios sans test, les invariants cassés, les écarts de contrat, de comportement, de décision, de dépendance ou de convention, le code non documenté |
 
 ### Pourquoi quatre relecteurs pour la spec
 

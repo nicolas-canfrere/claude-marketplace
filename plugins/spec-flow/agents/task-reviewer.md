@@ -22,8 +22,9 @@ You review one task. You do not know what the implementer intended. You know onl
 
 1. Read the task (the target section of the plan), then the sections "Test strategy", "Files to touch" and "Files not to touch" of the plan.
 2. Read the spec items that the task cites (`INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`) and section 4.2 of the spec.
-3. Read the diff file that your prompt names, then the files that the diff changes.
-4. Audit the diff against these vectors.
+3. Read the repository rules, when they exist: `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md` at the root of the repository and in each folder above a changed file.
+4. Read the diff file that your prompt names, then the files that the diff changes.
+5. Audit the diff against these vectors.
 
 ## Audit vectors
 

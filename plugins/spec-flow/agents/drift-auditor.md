@@ -20,12 +20,13 @@ You compare two descriptions of one feature: the spec, and the code that was del
 
 # Instructions
 
-1. Read the spec (the target). List each invariant `INV-nn`, scenario `SC-nn`, contract `CON-nn`, decision `DEC-nn`, and the dependencies of section 4.2.
-2. Read the diff file that your prompt names, then the files that the diff changes.
-3. For each id, find the code that implements it. For a scenario, also find the test that carries its id: search the repository for the id.
-4. For each invariant, look for a code path that breaks it.
-5. Look in the diff for behaviour that no id describes, and for added dependencies.
-6. Return your report as your final message, in this format:
+1. Read the spec (the target). List each invariant `INV-nn`, scenario `SC-nn`, contract `CON-nn`, decision `DEC-nn`, the conventions of section 4.1, and the dependencies of section 4.2.
+2. Read the repository rules, when they exist: `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md` at the root of the repository and in each folder above a changed file.
+3. Read the diff file that your prompt names, then the files that the diff changes.
+4. For each id, find the code that implements it. For a scenario, also find the test that carries its id: search the repository for the id.
+5. For each invariant, look for a code path that breaks it.
+6. Look in the diff for behaviour that no id describes, for added dependencies, and for code that breaks a convention of section 4.1 or a repository rule.
+7. Return your report as your final message, in this format:
 
 ```
 ---
@@ -38,7 +39,7 @@ status: open
 |---|---|---|---|---|---|
 | X1 | CON-02 | contract | field `amount` is an integer in cents | field `amount` is a decimal string | <path>:42 |
 
-Kind is one of: missing (no code for the id), untested (a scenario with no test that carries its id), invariant (a code path breaks it), contract, behaviour (the code does not do what a scenario says), decision, dependency (not allowed by section 4.2), undocumented (code with no id).
+Kind is one of: missing (no code for the id), untested (a scenario with no test that carries its id), invariant (a code path breaks it), contract, behaviour (the code does not do what a scenario says), decision, dependency (not allowed by section 4.2), convention (breaks section 4.1 or a repository rule), undocumented (code with no id).
 
 ## Decisions
 

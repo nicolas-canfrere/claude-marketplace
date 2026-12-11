@@ -30,6 +30,7 @@ You are a product engineer. Somebody gives you this brief and asks you to write 
 * **Unclear problem**: The brief describes a solution, but not the problem or the user who has it.
 * **Unclear success**: The brief does not say how to know that the feature works.
 * **Unclear scope**: A reader cannot say if a related case is in the scope or out of it.
+* **Missing tooling**: A line of the section "Repository tooling" is empty, has no source, or says `none found` while the repository provides it.
 * **Wrong claim**: A claim of the brief about the repository is false. Cite the `path:line`.
 
 # Output format
