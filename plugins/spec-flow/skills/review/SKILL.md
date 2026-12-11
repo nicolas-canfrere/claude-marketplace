@@ -26,12 +26,14 @@ Le numéro de round `<n>` vaut le nombre de fichiers `reviews/<type>-round-*.md`
 
 Lance un agent par relecteur, `subagent_type: spec-flow:<nom>`, tous dans un seul message, avec le gabarit de prompt de P2 et des chemins absolus. Le rapport revient comme message final de l'agent.
 
+Au round 1 de la spec seulement, lance trois agents `design-critic` et trois agents `naive-reader`, avec le même prompt, au lieu d'un seul. Garde un seul `codebase-auditor` et un seul `readiness`. Ces copies servent à la couverture : chaque relecteur ne voit qu'une partie des défauts, et trois copies en trouvent plus qu'une. Les rounds suivants lancent un agent par relecteur.
+
 Chaque round lance de nouveaux agents. Ne réutilise jamais un agent d'un round précédent avec `SendMessage` : il n'est plus un poisson rouge.
 
 ## 3. Fusionner les constats
 
 1. Écarte un constat de `codebase-auditor` sans preuve `path:line`. Vérifie toi-même chaque preuve citée : un `path:line` faux écarte le constat.
-2. Fusionne les constats qui visent le même passage pour le même problème. Garde la gravité la plus haute et note quels relecteurs l'ont soulevé.
+2. Fusionne les constats qui visent le même passage pour le même problème, y compris ceux des copies d'un même relecteur. Garde la gravité la plus haute et note quels relecteurs l'ont soulevé. Le nombre de copies qui soulèvent un constat ne change jamais sa gravité : un défaut subtil n'est souvent vu que par une seule copie, et un défaut très visible par toutes.
 3. Reclasse en Minor un Blocker ou un Major qui ne change pas ce qu'on construit : une contradiction de texte que le reste du document tranche, une précision qu'un lecteur attentif comble seul, un mot à changer. Note la gravité d'origine dans la colonne `Severity` du compte rendu (`Minor (was Major)`). Sans ce reclassement, chaque round trouve de nouvelles formulations à reprendre, et la revue ne converge jamais.
 4. Numérote les constats dans l'ordre Blocker, Major, Minor, avec un code qui porte le document et le round : `<lettre><n>-F<k>`, où la lettre vaut `B` pour le brief, `S` pour la spec et `P` pour le plan. Par exemple `S2-F1`, `S2-F2`… pour le round 2 de la spec. Ainsi, une réponse ne peut pas viser par erreur un constat d'un autre round.
 5. Pour chaque constat, donne ta recommandation en une ligne :

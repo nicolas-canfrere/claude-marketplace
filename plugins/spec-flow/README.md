@@ -55,7 +55,7 @@ Le modèle ne sert pas qu'à la relecture. Il s'applique à chaque étape où un
 | Étape          | Ce que l'éléphant produit | Ce que fait le poisson rouge                                                      |
 |----------------|---------------------------|-----------------------------------------------------------------------------------|
 | Cadrage        | Un brief                  | Il relève les hypothèses implicites                                               |
-| Spec           | Une spec                  | Quatre relecteurs la relisent, chacun sous un angle                               |
+| Spec           | Une spec                  | Quatre relecteurs la relisent, chacun sous un angle, en huit agents au round 1     |
 | Plan           | Un plan                   | Un auditeur le compare à la spec, un autre agent dresse la matrice de traçabilité |
 | Implémentation | Une tâche du plan         | Un agent implémente la tâche à partir du plan seul, un autre relit son diff       |
 | Dérive         | Le code livré             | Un agent compare la spec au code                                                  |
@@ -464,7 +464,7 @@ sequenceDiagram
    | `spec` | `naive-reader`, `design-critic`, `codebase-auditor`, `readiness` | `spec-standard.md` | `naive-reader` : la spec seule. Les autres : tout le repo |
    | `plan` | `plan-spec-auditor` | `plan-standard.md` | la spec et tout le repo |
 
-2. **Lancement.** Un agent par relecteur, tous dans un seul message, donc en parallèle. Le rapport revient comme message final de l'agent : pendant une revue, aucun poisson rouge n'écrit de fichier.
+2. **Lancement.** Un agent par relecteur, tous dans un seul message, donc en parallèle. Au round 1 de la spec, `design-critic` et `naive-reader` sont lancés en trois copies chacun (voir [section 7](#pourquoi-quatre-relecteurs-pour-la-spec)). Le rapport revient comme message final de l'agent : pendant une revue, aucun poisson rouge n'écrit de fichier.
 3. **Fusion.**
    - L'éléphant écarte un constat de `codebase-auditor` qui n'a pas de preuve `path:line`.
    - Il vérifie lui-même chaque preuve citée. Une preuve fausse écarte le constat.
@@ -692,7 +692,18 @@ Chacun simule un lecteur différent, et leurs angles se recouvrent peu :
 - `codebase-auditor` teste si la spec dit vrai sur le code ;
 - `readiness` teste si l'on peut se lancer sans poser de question.
 
-Un constat soulevé par plusieurs d'entre eux est fusionné, et la liste de ses relecteurs est gardée. C'est un signal fort.
+Un constat soulevé par plusieurs d'entre eux est fusionné, et la liste de ses relecteurs est gardée.
+
+### Pourquoi trois copies au round 1
+
+Au round 1 de la spec, `design-critic` et `naive-reader` tournent en trois copies, `codebase-auditor` et `readiness` en une seule. L'éléphant fait l'union de leurs constats.
+
+Le choix vient d'une mesure : cinq copies de chaque relecteur, lancées sur la première version d'une spec réelle.
+
+- **Une copie ne voit qu'une partie des défauts.** Le défaut le plus grave de cette spec n'a été vu que par une copie de `design-critic` sur cinq. Les copies réunies ont trouvé au round 1 des défauts qu'un relecteur seul n'avait vus qu'aux rounds 2 et 3.
+- **Le nombre de copies ne mesure pas la gravité.** Les constats soulevés par toutes les copies étaient les plus visibles : un scénario de concurrence demandé à chaque round, une coquille du glossaire. Les défauts de fond n'avaient qu'une voix. La gravité reste donc celle du relecteur, reclassée par l'éléphant.
+- **Le rapport coût sur valeur diffère selon le relecteur.** `naive-reader` ne lit que la spec et coûte peu. `design-critic` apporte le plus de défauts de fond. Une copie de `codebase-auditor` lit le double de tokens pour surtout des Minor de citation, et `readiness` recoupe les deux autres.
+- **Les copies ne remplacent pas les rounds suivants.** Cinq copies ont toutes manqué un défaut qu'un relecteur seul avait trouvé.
 
 ---
 
@@ -782,7 +793,7 @@ Le dossier `docs/specs/` est celui par défaut. Un `CLAUDE.md` ou un `AGENTS.md`
 ## 12. Limites connues
 
 - **Pas encore éprouvé.** Le flow n'a été lancé de bout en bout sur aucune feature réelle. Seule la photo de l'arbre de travail a été testée, dans un repo jetable.
-- **Coût en tokens.** Un round de revue de spec lance quatre agents. Une tâche du build en lance au moins deux : un implémenteur et un relecteur. Elle en lance quatre après deux échecs de relecture, et un de plus à chaque implémenteur qui répond `BLOCKED`. Le flow se justifie pour une feature qui demande des décisions de design, pas pour un petit changement.
+- **Coût en tokens.** Le round 1 de la revue de spec lance huit agents, et les rounds suivants quatre. Une tâche du build en lance au moins deux : un implémenteur et un relecteur. Elle en lance quatre après deux échecs de relecture, et un de plus à chaque implémenteur qui répond `BLOCKED`. Le flow se justifie pour une feature qui demande des décisions de design, pas pour un petit changement.
 - **Build séquentiel.** Les tâches passent une par une, parce qu'elles partagent l'arbre de travail.
 - **Fichiers générés.** La photo inclut tout fichier non ignoré par `.gitignore`. Un artefact de build non ignoré entre donc dans le diff relu.
 - **Isolation des poissons rouges.** Les outils empêchent un relecteur d'écrire ou de lancer une commande. En revanche, la liste des fichiers qu'il a le droit de lire n'est imposée que par le prompt : `Read` ouvre n'importe quel fichier. `naive-reader`, `traceability` et `drift-auditor` restent dans leur périmètre par discipline, pas par contrainte.
