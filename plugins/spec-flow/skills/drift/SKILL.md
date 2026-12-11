@@ -44,7 +44,8 @@ Présente chaque divergence `X1`, `X2`… avec ta recommandation :
 ## 4. Appliquer
 
 - **corriger le code** : ajoute au plan une tâche en `Status: todo`, au format des tâches du gabarit `../review/references/templates/plan.md`, qui cite l'identifiant concerné. Ajoute ses fichiers à « Files to touch ». Une fois toutes les décisions prises, donne `/spec-flow:build <feature>`, puis ce skill à nouveau.
-- **corriger la spec** : modifie la spec avec l'accord de l'utilisateur. Un invariant, un scénario ou un contrat modifié ajoute une entrée `DEC-nn` qui dit pourquoi. Demande une nouvelle approbation explicite de la spec.
+- **corriger la spec** : modifie la spec avec l'accord de l'utilisateur. Un invariant, un scénario ou un contrat modifié ajoute une entrée `DEC-nn` qui dit pourquoi. Ce `DEC-nn` suit la règle « ADR alignment » de `../review/references/standards/spec-standard.md`. Demande une nouvelle approbation explicite de la spec.
+  - S'il porte `ADR: new`, ajoute au plan une tâche en `Status: todo` qui écrit l'ADR, dans le dossier et au format des ADR du repo. Si la décision remplace une ADR, la tâche marque aussi l'ancienne comme remplacée. Ajoute le fichier de l'ADR à « Files to touch » et une ligne non cochée à la Definition of Done. Une fois toutes les décisions prises, donne `/spec-flow:build <feature>`, puis ce skill à nouveau.
 
 ## 5. Gate G4
 

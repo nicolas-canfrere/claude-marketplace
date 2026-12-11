@@ -637,7 +637,7 @@ Une case qui échoue renvoie à la tâche en cause, qui repasse à `todo`. Un fi
    | Recommandation | Quand | Effet |
    |---|---|---|
    | **corriger le code** | Le code s'écarte d'un invariant, d'un scénario ou d'un contrat sans raison valable, ou un scénario n'a pas de test | Une nouvelle tâche en `todo` s'ajoute au plan. On relance ensuite `build`, puis `drift` |
-   | **corriger la spec** | Le code a raison | La spec décrit le code livré. Un invariant, un scénario ou un contrat modifié reçoit un `DEC-nn` qui explique pourquoi. Elle doit être approuvée de nouveau |
+   | **corriger la spec** | Le code a raison | La spec décrit le code livré. Un invariant, un scénario ou un contrat modifié reçoit un `DEC-nn` qui explique pourquoi. Si ce `DEC-nn` porte `ADR: new`, une tâche en `todo` qui écrit l'ADR s'ajoute au plan, avec sa ligne dans la Definition of Done. Elle doit être approuvée de nouveau |
    | **accepter** | L'écart est sans effet | L'éléphant le justifie |
 
 5. **Gate G4.** Quand chaque divergence est décidée et appliquée, `drift.md` passe en `status: accepted`. L'éléphant fait le bilan et propose d'ouvrir la PR. Sa description suit le modèle de PR du repo et ses règles de contribution.
