@@ -43,7 +43,8 @@ depends-on: <chemin d'une autre spec, ou none>
 - Choice:
 - Rejected alternatives:
 - Reason:
-- ADR: <lien, ou none>
+- ADR: <lien vers l'ADR que la décision applique, `new` si elle doit devenir une ADR, ou none>
+- Supersedes: <lien vers l'ADR que la décision remplace, ou none>
 
 ## 5. Contracts
 ### 5.1 Synchronous APIs

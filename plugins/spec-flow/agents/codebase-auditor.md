@@ -31,6 +31,7 @@ You know this repository. You check that the spec describes the code as it is, a
 * **Missed reuse**: An existing helper, service or module does what the design builds again.
 * **Convention break**: The design breaks a naming, layering, error or test convention of the repository.
 * **Wrong glossary link**: The column "Name in the code" of the glossary names something that does not exist, or marks as "new" something that exists.
+* **ADR conflict**: A decision contradicts an ADR of the repository, and its field "Supersedes" does not name that ADR. Or the repository keeps ADRs, and a decision that applies beyond this feature, or that supersedes an ADR, does not have `ADR: new`.
 * **Missed impact**: The change affects a caller, a consumer or a test that the spec does not list. For a consumer in another service, report what this repository shows (a published schema, a client, a topic name) and say that you cannot check outside it.
 
 # Output format

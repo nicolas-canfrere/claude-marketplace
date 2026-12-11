@@ -21,6 +21,7 @@ A developer with no access to the author must be able to build the feature from 
 * **Explicit dependencies**: The spec lists the dependencies that the feature may add, and the forbidden ones.
 * **Grounded design**: Each statement about existing code cites a `path:line` that exists. The design reuses an existing component when one fits.
 * **Written decisions**: Each decision gives the choice, the rejected alternatives and the reason.
+* **ADR alignment**: No decision contradicts an ADR of the repository, unless its field "Supersedes" names that ADR. When the repository keeps ADRs, each decision that applies beyond this feature, or that supersedes an ADR, has `ADR: new`.
 * **Operability**: The spec states the risks and their mitigation, the logs, the metrics, the correlation of requests and messages, the deployment order and the rollback.
 * **No silent gap**: A section that does not apply contains `N/A` and one line that says why. No section is removed.
 * **No blocking question**: No open question has the status `blocking`. Each `non-blocking` question gives the assumption that the spec uses.

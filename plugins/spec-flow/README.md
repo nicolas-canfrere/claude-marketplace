@@ -192,7 +192,7 @@ front matter                  status, brief, ticket, services, depends-on
 3. Invariants                 INV-nn, métier puis techniques : une règle MUST / MUST NEVER,
                               et la colonne "Verified by" (scénarios ou test précis)
 4. Constraints                stack et conventions imposées, dépendances permises et interdites,
-                              décisions DEC-nn
+                              décisions DEC-nn, chacune avec son ADR (lien, new ou none)
 5. Contracts                  CON-nn : API synchrones, messages et événements, persistance,
                               plus l'impact sur les autres services
 6. Design                     composants, responsabilités, path:line du code existant
@@ -414,6 +414,7 @@ La branche n'est jamais poussée par le flow.
    - une section sans objet contient `N/A` et sa raison ;
    - chaque affirmation sur le code est vérifiée avant d'être écrite ;
    - chaque choix fait avec toi devient un `DEC-nn` ;
+   - une décision ne contredit aucune ADR du repo, sauf si son champ « Supersedes » la nomme. Quand le repo tient des ADR, une décision qui vaut au-delà de la feature, ou qui remplace une ADR, porte `ADR: new` ;
    - un terme garde un seul sens ;
    - la spec dit quoi et pourquoi, pas comment.
 4. **Revue à froid** par `review spec`, quand aucune question n'est `blocking`. Quand un constat demande un arbitrage, l'éléphant te pose la question, une à la fois, et écrit ta réponse dans la spec.
@@ -485,7 +486,7 @@ sequenceDiagram
    - **Test strategy** dit où vit chaque niveau de test et quels identifiants il couvre ;
    - **Files to touch** est l'union des fichiers de toutes les tâches, chacun justifié par un identifiant. Un fichier absent de cette liste ne sera pas modifié ;
    - **Files not to touch** nomme ce qu'un implémenteur serait tenté de modifier : un module voisin, un fichier généré, du code partagé avec d'autres équipes ;
-   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` testé avec son identifiant, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec, l'app lancée en local avec le scénario nominal joué à la main, et une ligne par règle de contribution du brief. « Commands » a une commande pour chaque check de la CI. Une règle de contribution qui demande de modifier un fichier, comme un changelog, se fait dans une tâche. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
+   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` testé avec son identifiant, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec, l'app lancée en local avec le scénario nominal joué à la main, et une ligne par règle de contribution du brief. « Commands » a une commande pour chaque check de la CI. Une règle de contribution qui demande de modifier un fichier, comme un changelog, se fait dans une tâche. Une décision `ADR: new` a aussi sa tâche, qui écrit l'ADR au format du repo, et sa ligne dans la Definition of Done. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
 
    Chaque tâche suit ce format :
 
@@ -660,7 +661,7 @@ Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, 
 | `brief-challenger` | frame | Un product engineer qui doit écrire la spec à partir du brief | Le brief, le repo | Les hypothèses implicites, un problème flou, un succès flou, un périmètre flou, les affirmations fausses sur le repo, l'outillage du repo manquant ou sans source |
 | `naive-reader` | spec | Un développeur arrivé aujourd'hui, qui doit expliquer la feature demain | **La spec seule** | Les termes non définis, les contradictions, les ambiguïtés, les renvois implicites (« comme discuté »), les synonymes. Il commence par résumer la feature en trois phrases. S'il n'y arrive pas, c'est un Blocker |
 | `design-critic` | spec | Un architecte qui maintiendra la feature cinq ans | La spec, le code cité | Les décisions sans raison, une alternative plus simple, le périmètre superflu, les objectifs non couverts, le couplage caché, les modes de panne |
-| `codebase-auditor` | spec | Quelqu'un qui connaît le repo | La spec, tout le repo | Les affirmations fausses sur le code, la réutilisation manquée, les conventions cassées, les liens faux du glossaire vers le code, les appelants et les consommateurs oubliés. **Une preuve `path:line` obligatoire** |
+| `codebase-auditor` | spec | Quelqu'un qui connaît le repo | La spec, tout le repo | Les affirmations fausses sur le code, la réutilisation manquée, les conventions cassées, les liens faux du glossaire vers le code, les décisions qui contredisent une ADR ou qui en demandent une, les appelants et les consommateurs oubliés. **Une preuve `path:line` obligatoire** |
 | `readiness` | spec | Un développeur qui implémente seul demain | La spec, le code cité | Les invariants non testables ou vérifiés par rien, les scénarios orphelins ou manquants (erreurs, cas limites, rejeu, concurrence), les contrats incomplets, l'impact oublié sur d'autres services, le manque d'opérabilité, les sections supprimées ou `N/A` sans raison, les questions `blocking` |
 | `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, l'outillage du brief, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, un check de la CI sans commande, une Definition of Done invérifiable ou sans ligne pour le lancement en local et les règles de contribution, les tâches qui ne tiennent pas seules, le mauvais ordre |
 | `traceability` | plan | Un ingénieur qualité | **La spec et le plan seuls** | Il produit la matrice `INV` et `SC` → tâches → tests |

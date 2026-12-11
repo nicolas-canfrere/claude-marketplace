@@ -29,6 +29,7 @@ Règles de rédaction :
 - Une section sans objet contient `N/A` et une ligne qui dit pourquoi. Ne supprime aucune section.
 - Chaque affirmation sur le code existant est vérifiée dans le code avant d'être écrite.
 - Chaque choix fait avec l'utilisateur pendant la rédaction devient une entrée `DEC-nn` (P1).
+- Une décision ne contredit aucune ADR du repo. Si elle en remplace une, son champ « Supersedes » la nomme. Quand le repo tient des ADR, une décision qui vaut au-delà de la feature, ou qui remplace une ADR, porte `ADR: new`.
 - Un terme du glossaire garde un seul sens. Pas de synonyme.
 - Une question qui empêche de rédiger un invariant, un scénario ou un contrat est `blocking`. Une question `non-blocking` porte dans « Answer » l'hypothèse retenue. Une question `resolved` porte la réponse, et la spec l'intègre.
 - Pas de liste de fichiers, d'ordre d'étapes ni de commande de test : c'est le rôle du plan.
