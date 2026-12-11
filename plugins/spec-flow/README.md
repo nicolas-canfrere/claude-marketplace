@@ -662,7 +662,7 @@ Une case qui échoue renvoie à la tâche en cause, qui repasse à `todo`. Un fi
 
 Chaque relecteur est un agent du plugin, dans `agents/<nom>.md`. Sa persona est en anglais et suit la même structure :
 
-- **Core mandates** : les règles du poisson rouge. Il ne modifie rien, ne fait pas d'hypothèse et ne commente pas ses actions ;
+- **Core mandates** : les règles du poisson rouge. Il ne modifie rien, ne fait pas d'hypothèse et ne commente pas ses actions. Un relecteur rend cinq constats au plus, les plus graves d'abord, et compte ceux qu'il n'a pas rendus ;
 - **Role** : qui il joue ;
 - **Instructions** : quoi lire, dans quel ordre ;
 - **Audit vectors** : les catégories de défauts qu'il cherche ;
