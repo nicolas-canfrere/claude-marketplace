@@ -37,6 +37,7 @@ Règles de rédaction :
 - Un terme du glossaire garde un seul sens. Pas de synonyme.
 - Une question qui empêche de rédiger un invariant, un scénario ou un contrat est `blocking`. Une question `non-blocking` porte dans « Answer » l'hypothèse retenue. Une question `resolved` porte la réponse, et la spec l'intègre.
 - Pas de liste de fichiers, d'ordre d'étapes ni de commande de test : c'est le rôle du plan.
+- Écris ce qu'un implémenteur doit savoir, rien de plus. Un scénario par branche de comportement, pas par combinaison d'entrées. Un cas que le code existant règle déjà, et que la feature ne change pas, tient en une ligne avec son `path:line`. Une correction de revue précise le texte existant au lieu d'en ajouter : chaque phrase ajoutée sera relue au round suivant.
 
 ## 3. Revue à froid
 

@@ -416,7 +416,8 @@ La branche n'est jamais poussée par le flow.
    - chaque choix fait avec toi devient un `DEC-nn` ;
    - une décision ne contredit aucune ADR du repo, sauf si son champ « Supersedes » la nomme. Quand le repo tient des ADR, une décision qui vaut au-delà de la feature, ou qui remplace une ADR, porte `ADR: new` ;
    - un terme garde un seul sens ;
-   - la spec dit quoi et pourquoi, pas comment.
+   - la spec dit quoi et pourquoi, pas comment ;
+   - elle reste proportionnée : un scénario par branche de comportement, une ligne pour un cas que le code existant règle déjà, et une correction de revue précise le texte au lieu d'en ajouter.
 4. **Revue à froid** par `review spec`, quand aucune question n'est `blocking`. Quand un constat demande un arbitrage, l'éléphant te pose la question, une à la fois, et écrit ta réponse dans la spec.
 5. **Gate G2.** L'éléphant montre ce qui a changé depuis la première version, les questions `non-blocking` avec leur hypothèse, et les écarts que tu as acceptés. Si tu donnes ton accord, la spec passe en `status: approved`. Il propose ensuite une PR avec le brief et la spec seuls, pour une relecture humaine avant le plan.
 
@@ -456,6 +457,7 @@ sequenceDiagram
    - L'éléphant écarte un constat de `codebase-auditor` qui n'a pas de preuve `path:line`.
    - Il vérifie lui-même chaque preuve citée. Une preuve fausse écarte le constat.
    - Il fusionne les constats qui visent le même passage pour le même problème, en gardant la gravité la plus haute.
+   - Il reclasse en Minor un Blocker ou un Major qui ne change pas ce qu'on construit, comme une contradiction de texte que le reste du document tranche. Au premier essai, le round 4 de la spec comptait encore cinq Major, qui n'étaient que des contradictions de texte : sans ce reclassement, la revue ne converge pas.
    - Il numérote les constats `S2-F1`, `S2-F2`…, dans l'ordre Blocker, Major, Minor. Le code porte le document (`B`, `S` ou `P`) et le round : au premier essai, une réponse qui reprenait les codes du round 1 a visé par erreur les constats du round 2.
 4. **Recommandation.** Pour chaque constat, l'éléphant recommande une issue parmi quatre :
 
@@ -660,7 +662,7 @@ Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, 
 |---|---|---|---|---|
 | `brief-challenger` | frame | Un product engineer qui doit écrire la spec à partir du brief | Le brief, le repo | Les hypothèses implicites, un problème flou, un succès flou, un périmètre flou, les affirmations fausses sur le repo, l'outillage du repo manquant ou sans source |
 | `naive-reader` | spec | Un développeur arrivé aujourd'hui, qui doit expliquer la feature demain | **La spec seule** | Les termes non définis, les contradictions, les ambiguïtés, les renvois implicites (« comme discuté »), les synonymes. Il commence par résumer la feature en trois phrases. S'il n'y arrive pas, c'est un Blocker |
-| `design-critic` | spec | Un architecte qui maintiendra la feature cinq ans | La spec, le code cité | Les décisions sans raison, une alternative plus simple, le périmètre superflu, les objectifs non couverts, le couplage caché, les modes de panne |
+| `design-critic` | spec | Un architecte qui maintiendra la feature cinq ans | La spec, le code cité | Les décisions sans raison, une alternative plus simple, le périmètre superflu, la spec qui en dit trop, les objectifs non couverts, le couplage caché, les modes de panne |
 | `codebase-auditor` | spec | Quelqu'un qui connaît le repo | La spec, tout le repo | Les affirmations fausses sur le code, la réutilisation manquée, les conventions cassées, les liens faux du glossaire vers le code, les décisions qui contredisent une ADR ou qui en demandent une, les appelants et les consommateurs oubliés. **Une preuve `path:line` obligatoire** |
 | `readiness` | spec | Un développeur qui implémente seul demain | La spec, le code cité | Les invariants non testables ou vérifiés par rien, les scénarios orphelins ou manquants (erreurs, cas limites, rejeu, concurrence), les contrats incomplets, l'impact oublié sur d'autres services, le manque d'opérabilité, les sections supprimées ou `N/A` sans raison, les questions `blocking` |
 | `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, l'outillage du brief, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, un check de la CI sans commande, une Definition of Done invérifiable ou sans ligne pour le lancement en local et les règles de contribution, les tâches qui ne tiennent pas seules, le mauvais ordre |
@@ -691,8 +693,8 @@ Une seule échelle sert pour tous les poissons rouges :
 | Gravité | Sens | Effet |
 |---|---|---|
 | **Blocker** | Le document ne peut pas passer sa gate : un contrat contradictoire, un invariant non testable, un scénario qui viole un invariant, un contrat ou un invariant de la spec modifié par le plan | Verdict FAIL |
-| **Major** | Un implémenteur risque de construire autre chose que ce qui est voulu | Verdict FAIL |
-| **Minor** | Clarté, style, coquille | Ne bloque rien |
+| **Major** | Un implémenteur qui suit le document construit un autre comportement, un autre contrat ou d'autres données, ou ne peut pas construire la feature | Verdict FAIL |
+| **Minor** | Rédaction, clarté, coquille, ou trou qu'un lecteur attentif comble seul. Un constat qui ne change pas ce qu'on construit est Minor | Ne bloque rien |
 
 ### La convergence
 

@@ -51,4 +51,9 @@ You are a developer who joined the team today. You must explain this feature to 
 PASS | FAIL
 ```
 
+Severity scale:
+- Blocker: the document cannot pass its gate. A contract contradicts itself, an invariant cannot be tested, a scenario breaks an invariant, or the plan changes a contract or an invariant of the spec.
+- Major: an implementer who follows the document builds a different behaviour, contract or stored data, or cannot build the feature at all.
+- Minor: wording, clarity, a typo, or a gap that a careful reader can resolve alone. A finding that does not change what gets built is Minor.
+
 The verdict is FAIL if there is at least one Blocker or one Major. If you have no finding, write `No findings.` under Findings.

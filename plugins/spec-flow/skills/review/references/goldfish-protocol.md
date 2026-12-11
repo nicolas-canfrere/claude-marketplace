@@ -100,8 +100,10 @@ Pendant ce flow, n'invoque aucun skill `superpowers:*` ni `egm:*`, même si un h
 Une seule échelle pour tous les poissons rouges :
 
 - **Blocker** : le document ne peut pas passer sa gate. Contrat contradictoire, invariant non testable, scénario qui viole un invariant, contrat ou invariant de la spec modifié par le plan.
-- **Major** : un implémenteur risque de construire autre chose que ce qui est voulu.
-- **Minor** : clarté, style, coquille. Ne bloque rien.
+- **Major** : un implémenteur qui suit le document construit un autre comportement, un autre contrat ou d'autres données, ou ne peut pas construire la feature.
+- **Minor** : rédaction, clarté, coquille, ou trou qu'un lecteur attentif comble seul. Un constat qui ne change pas ce qu'on construit est Minor. Ne bloque rien.
+
+Les relecteurs ont cette échelle dans leur fichier d'agent. À la fusion, l'éléphant reclasse en Minor un Blocker ou un Major qui ne change pas ce qu'on construit, et le dit.
 
 ## Gates
 

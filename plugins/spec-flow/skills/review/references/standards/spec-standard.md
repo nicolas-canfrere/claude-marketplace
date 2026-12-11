@@ -25,6 +25,7 @@ A developer with no access to the author must be able to build the feature from 
 * **Operability**: The spec states the risks and their mitigation, the logs, the metrics, the correlation of requests and messages, the deployment order and the rollback.
 * **No silent gap**: A section that does not apply contains `N/A` and one line that says why. No section is removed.
 * **No blocking question**: No open question has the status `blocking`. Each `non-blocking` question gives the assumption that the spec uses.
+* **Proportion**: The spec says what an implementer needs to build the feature and nothing more. Each scenario checks a branch of behaviour that no other scenario checks. The spec does not decide what the plan or the code decides: private methods, variable names, order of statements. A case that the existing code already handles, and that the feature does not change, gets one line with its `path:line`.
 * **One term, one meaning**: A term keeps one meaning in the whole spec. The spec uses no synonym for a defined term.
 
 ## Failure rule

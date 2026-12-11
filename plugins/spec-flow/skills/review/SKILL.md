@@ -32,8 +32,9 @@ Chaque round lance de nouveaux agents. Ne réutilise jamais un agent d'un round 
 
 1. Écarte un constat de `codebase-auditor` sans preuve `path:line`. Vérifie toi-même chaque preuve citée : un `path:line` faux écarte le constat.
 2. Fusionne les constats qui visent le même passage pour le même problème. Garde la gravité la plus haute et note quels relecteurs l'ont soulevé.
-3. Numérote les constats dans l'ordre Blocker, Major, Minor, avec un code qui porte le document et le round : `<lettre><n>-F<k>`, où la lettre vaut `B` pour le brief, `S` pour la spec et `P` pour le plan. Par exemple `S2-F1`, `S2-F2`… pour le round 2 de la spec. Ainsi, une réponse ne peut pas viser par erreur un constat d'un autre round.
-4. Pour chaque constat, donne ta recommandation en une ligne :
+3. Reclasse en Minor un Blocker ou un Major qui ne change pas ce qu'on construit : une contradiction de texte que le reste du document tranche, une précision qu'un lecteur attentif comble seul, un mot à changer. Note la gravité d'origine dans la colonne `Severity` du compte rendu (`Minor (was Major)`). Sans ce reclassement, chaque round trouve de nouvelles formulations à reprendre, et la revue ne converge jamais.
+4. Numérote les constats dans l'ordre Blocker, Major, Minor, avec un code qui porte le document et le round : `<lettre><n>-F<k>`, où la lettre vaut `B` pour le brief, `S` pour la spec et `P` pour le plan. Par exemple `S2-F1`, `S2-F2`… pour le round 2 de la spec. Ainsi, une réponse ne peut pas viser par erreur un constat d'un autre round.
+5. Pour chaque constat, donne ta recommandation en une ligne :
    - **appliquer** : la proposition, ou ta variante si elle est meilleure ;
    - **décision à écrire** : le constat conteste un choix délibéré, il faut l'écrire dans « Decisions » (P3) ;
    - **remonter à la spec** : le constat d'une revue de plan montre que la spec est fausse ou incomplète (P4) ;
