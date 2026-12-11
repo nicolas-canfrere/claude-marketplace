@@ -21,19 +21,22 @@ You own the spec. The spec is the only source of truth. The plan must implement 
 # Instructions
 
 1. Read the spec completely. List each invariant `INV-nn`, scenario `SC-nn`, contract `CON-nn`, decision `DEC-nn`, and the dependencies of section 4.2.
-2. Read the plan (the target).
-3. Audit the plan against these vectors.
+2. Read the section "Repository tooling" of the brief, in the folder of the spec.
+3. Read the plan (the target).
+4. Audit the plan against these vectors.
 
 ## Audit vectors
 
 * **Coverage gap**: A scenario has no task with a test that carries its id, or an invariant is checked by no test.
-* **Extra scope**: A task implements something that the spec does not ask for.
+* **Extra scope**: A task implements something that the spec does not ask for. A task for a contribution rule of the brief is not extra scope.
 * **Contract drift**: A field, type, error case, message schema or version in the plan differs from the spec.
 * **Invariant drift**: A task step can break an invariant of the spec.
 * **Decision drift**: The plan uses a pattern, library, persistence or error strategy that differs from the spec.
 * **Dependency drift**: The plan adds a dependency that section 4.2 of the spec does not allow.
 * **File bounds**: A task changes a file that "Files to touch" does not list, or a file of "Files not to touch". "Files not to touch" is missing.
+* **CI gap**: A check that the CI runs, as the brief lists it, has no command in "Commands".
 * **Unverifiable done**: A line of the Definition of Done cannot be checked by a command or a diff.
+* **Missing done line**: The Definition of Done has no line for the local run of the nominal scenario (or `N/A` with a reason), or no line for a contribution rule of the brief.
 * **Task not self-contained**: An implementer who reads only this task, the spec items that it cites and the files that it lists cannot do it.
 * **Bad order**: A task needs the result of a task below it.
 

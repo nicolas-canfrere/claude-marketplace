@@ -9,7 +9,8 @@ spec: docs/specs/<feature>/spec.md
 ## Commands
 - Run one test file: `<commande>`
 - Run the test suite: `<commande>`
-- Checks: `<une commande par outil de qualité>`
+- Checks: `<une commande par outil de qualité et par check de la CI>`
+- Run locally: `<commande, ou N/A et pourquoi>`
 
 ## Test strategy
 | Level | Location | Covers |
@@ -34,6 +35,8 @@ Each test of a scenario carries its id in its name or in an annotation, in the s
 - [ ] Each INV-nn of the spec is checked by at least one test.
 - [ ] No file outside "Files to touch" changed.
 - [ ] No dependency outside section 4.2 of the spec was added.
+- [ ] The app starts with the command "Run locally", and the nominal scenario <SC-nn> works by hand: <la requête, la commande ou la page, et le résultat attendu>.
+- [ ] <une ligne par règle de contribution du brief : changelog à jour, documentation à jour…>
 - [ ] <une ligne par contrôle propre à la feature : migration testée dans les deux sens, description publiée d'un contrat à jour…>
 
 ## Tasks

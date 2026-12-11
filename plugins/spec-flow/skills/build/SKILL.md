@@ -65,7 +65,7 @@ Prends les tâches dans l'ordre et regarde la première qui n'est pas `done` :
    - fichier de diff : `<chemin absolu du fichier de diff>`.
 5. **Verdict FAIL.** Écris son message final tel quel dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`. Relance un nouvel implémenteur, en ajoutant ce fichier à son prompt comme fichier à relire. Refais l'étape 4. Après deux échecs, passe la tâche à `- Status: blocked`, ajoute `- Blocked by: review failed twice, see <chemin du dernier rapport>`, montre les constats à l'utilisateur et arrête-toi.
 6. **Vérifier toi-même.** Lance toute la suite de tests et les checks de « Commands ». Ne passe rien à `done` sur la foi d'un rapport. Un test en échec qui n'est pas un échec connu (étape 1.4) compte comme un verdict FAIL : écris la sortie de la commande dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`, puis suis l'étape 5 à partir de la relance de l'implémenteur. Cet échec compte dans les deux échecs de l'étape 5.
-7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite les changements de la tâche et le plan, sauf si l'utilisateur a refusé à l'étape 1.5. Le message suit la convention du repo et cite `Tnn`.
+7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite les changements de la tâche et le plan, sauf si l'utilisateur a refusé à l'étape 1.5. Le message suit la convention du repo et cite `Tnn`. Si un hook du repo refuse le commit, ne le contourne jamais (`--no-verify`) : sa sortie compte comme un verdict FAIL, comme à l'étape 6.
 8. **Une ligne pour l'utilisateur** : la tâche, son nouveau statut, les fichiers touchés, les Minor laissés ouverts.
 
 Une tâche `blocked` pour deux échecs de relecture redevient `todo` quand l'utilisateur a décidé quoi faire : corriger la tâche, la découper, ou remonter à la spec.
@@ -76,7 +76,9 @@ Quand toutes les tâches sont `done`, vérifie chaque ligne de la section « Def
 - les tests et les checks : lance les commandes de « Commands » et montre leur résultat réel ;
 - les identifiants de scénario : cherche chaque `SC-nn` de la spec dans les tests ;
 - les fichiers : prends une photo et compare `git diff --name-only <base> <photo> -- . ':!docs/specs/<feature>'` à « Files to touch » ;
-- les dépendances : compare les manifestes de dépendances du repo entre `<base>` et la photo à la section 4.2 de la spec.
+- les dépendances : compare les manifestes de dépendances du repo entre `<base>` et la photo à la section 4.2 de la spec ;
+- le lancement en local : démarre l'app avec la commande « Run locally », joue le scénario nominal comme la ligne l'indique, montre le résultat réel, puis arrête l'app ;
+- les règles de contribution : vérifie chacune dans le diff.
 
 Coche une ligne seulement quand sa vérification passe. Si une ligne échoue, ne passe pas à la suite : trouve la tâche en cause, repasse-la à `todo`, et reprends l'étape 3 pour elle. Un fichier modifié hors de « Files to touch » sans raison se retire ; s'il est nécessaire, le plan doit l'ajouter, avec l'accord de l'utilisateur.
 

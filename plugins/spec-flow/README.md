@@ -485,7 +485,7 @@ sequenceDiagram
    - **Test strategy** dit où vit chaque niveau de test et quels identifiants il couvre ;
    - **Files to touch** est l'union des fichiers de toutes les tâches, chacun justifié par un identifiant. Un fichier absent de cette liste ne sera pas modifié ;
    - **Files not to touch** nomme ce qu'un implémenteur serait tenté de modifier : un module voisin, un fichier généré, du code partagé avec d'autres équipes ;
-   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` testé avec son identifiant, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
+   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` testé avec son identifiant, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec, l'app lancée en local avec le scénario nominal joué à la main, et une ligne par règle de contribution du brief. « Commands » a une commande pour chaque check de la CI. Une règle de contribution qui demande de modifier un fichier, comme un changelog, se fait dans une tâche. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
 
    Chaque tâche suit ce format :
 
@@ -589,6 +589,8 @@ flowchart TD
 5. **La vérification.** L'éléphant ne passe rien à `done` sur la foi d'un rapport. Il lance lui-même toute la suite de tests et les checks. Une régression se voit donc à la tâche qui la cause, pas à la Definition of Done. Un test en échec qui n'est pas un échec connu compte comme un verdict FAIL.
 6. **Le compte rendu.** Une ligne par tâche : les fichiers touchés et les Minor laissés ouverts.
 
+Si un hook du repo refuse un commit, l'éléphant ne le contourne jamais : sa sortie compte comme un verdict FAIL.
+
 Les tâches passent une par une, sans parallélisme, parce qu'elles partagent l'arbre de travail.
 
 **Fin : la Definition of Done.** L'éléphant vérifie lui-même chaque case du plan, puis la coche :
@@ -599,6 +601,8 @@ Les tâches passent une par une, sans parallélisme, parce qu'elles partagent l'
 | Chaque `SC-nn` a un test | Il cherche chaque identifiant dans les tests |
 | Aucun fichier hors liste | Il compare `git diff --name-only <base> <photo> -- . ':!docs/specs/<feature>'` à « Files to touch » |
 | Aucune dépendance hors spec | Il compare les manifestes de dépendances entre `base` et la photo à la section 4.2 de la spec |
+| Lancement en local | Il démarre l'app avec « Run locally », joue le scénario nominal comme la case l'indique, montre le résultat réel, puis arrête l'app |
+| Règles de contribution | Il vérifie chacune dans le diff |
 | Contrôles propres à la feature | La commande que la case indique |
 
 Une case qui échoue renvoie à la tâche en cause, qui repasse à `todo`. Un fichier modifié hors liste sans raison est retiré. S'il est nécessaire, le plan l'ajoute, avec ton accord.
@@ -635,7 +639,7 @@ Une case qui échoue renvoie à la tâche en cause, qui repasse à `todo`. Un fi
    | **corriger la spec** | Le code a raison | La spec décrit le code livré. Un invariant, un scénario ou un contrat modifié reçoit un `DEC-nn` qui explique pourquoi. Elle doit être approuvée de nouveau |
    | **accepter** | L'écart est sans effet | L'éléphant le justifie |
 
-5. **Gate G4.** Quand chaque divergence est décidée et appliquée, `drift.md` passe en `status: accepted`. L'éléphant fait le bilan et propose d'ouvrir la PR.
+5. **Gate G4.** Quand chaque divergence est décidée et appliquée, `drift.md` passe en `status: accepted`. L'éléphant fait le bilan et propose d'ouvrir la PR. Sa description suit le modèle de PR du repo et ses règles de contribution.
 
 ---
 
@@ -658,7 +662,7 @@ Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, 
 | `design-critic` | spec | Un architecte qui maintiendra la feature cinq ans | La spec, le code cité | Les décisions sans raison, une alternative plus simple, le périmètre superflu, les objectifs non couverts, le couplage caché, les modes de panne |
 | `codebase-auditor` | spec | Quelqu'un qui connaît le repo | La spec, tout le repo | Les affirmations fausses sur le code, la réutilisation manquée, les conventions cassées, les liens faux du glossaire vers le code, les appelants et les consommateurs oubliés. **Une preuve `path:line` obligatoire** |
 | `readiness` | spec | Un développeur qui implémente seul demain | La spec, le code cité | Les invariants non testables ou vérifiés par rien, les scénarios orphelins ou manquants (erreurs, cas limites, rejeu, concurrence), les contrats incomplets, l'impact oublié sur d'autres services, le manque d'opérabilité, les sections supprimées ou `N/A` sans raison, les questions `blocking` |
-| `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, une Definition of Done invérifiable, les tâches qui ne tiennent pas seules, le mauvais ordre |
+| `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, l'outillage du brief, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, un check de la CI sans commande, une Definition of Done invérifiable ou sans ligne pour le lancement en local et les règles de contribution, les tâches qui ne tiennent pas seules, le mauvais ordre |
 | `traceability` | plan | Un ingénieur qualité | **La spec et le plan seuls** | Il produit la matrice `INV` et `SC` → tâches → tests |
 | `implementer` | build | Un développeur qui reçoit une tâche | La tâche, la spec, le repo | Il implémente, test d'abord, dans les fichiers listés, sans casser d'invariant ni ajouter de dépendance interdite, ou il répond `BLOCKED` |
 | `task-reviewer` | build | Un relecteur qui ignore l'intention de l'implémenteur | La tâche, la spec, le diff, les règles du repo | Une tâche non faite, une dérive de contrat, un invariant cassé, du périmètre en trop, un fichier hors liste, une dépendance interdite, des tests faibles ou sans identifiant, la dette de design que le remaniement aurait dû retirer, un remaniement qui change le comportement, des défauts, des conventions cassées |

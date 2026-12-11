@@ -20,7 +20,7 @@ Si `plan.md` existe déjà, c'est une révision après un changement de la spec 
 - une tâche `blocked` dont la cause est levée repasse à `todo`. Retire sa ligne `Blocked by` ;
 - repasse le plan en `status: draft`, puis reprends à l'étape 3.
 
-Lis la section « Repository tooling » du brief. Reprends ses commandes dans « Commands », après avoir vérifié chacune dans le repo. Corrige une commande fausse dans le brief, et complète une ligne `none found` si le repo fournit la commande. Relève les niveaux de test qui existent et leur emplacement. Lis un test existant de la même zone pour reprendre sa structure et la façon dont il porte un nom ou une annotation.
+Lis la section « Repository tooling » du brief. Reprends ses commandes dans « Commands », après avoir vérifié chacune dans le repo. Corrige une commande fausse dans le brief, et complète une ligne `none found` si le repo fournit la commande. « Commands » a une commande pour chaque check que lance la CI. Relève les niveaux de test qui existent et leur emplacement. Lis un test existant de la même zone pour reprendre sa structure et la façon dont il porte un nom ou une annotation.
 
 ## 2. Écrire le plan
 
@@ -37,6 +37,8 @@ Règles :
 - Les signatures, noms de classes, de champs et de fichiers sont donnés exactement. Le code de production n'est écrit en entier que lorsqu'il est la seule façon de lever une ambiguïté.
 - Une tâche ne dépend que des tâches au-dessus d'elle.
 - Chaque ligne de la Definition of Done se vérifie par une commande ou par un diff.
+- La Definition of Done a une ligne pour le lancement en local : l'app démarre avec « Run locally », et le scénario nominal marche à la main. Donne la requête, la commande ou la page, et le résultat attendu. Si l'app ne se lance pas en local, écris `N/A` et pourquoi.
+- La Definition of Done a une ligne par règle de contribution du brief : changelog, documentation, migration à déclarer… Une règle qui demande de modifier un fichier se fait dans une tâche, et ce fichier entre dans « Files to touch ».
 
 ## 3. Revue plan contre spec
 
