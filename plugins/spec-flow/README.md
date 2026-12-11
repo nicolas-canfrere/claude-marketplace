@@ -186,7 +186,7 @@ Les documents s'écrivent dans la langue de la documentation existante du repo. 
 La spec dit pourquoi et quoi. Ses sections suivent l'ordre pourquoi → quoi → contraintes → comment → vérification :
 
 ```text
-front matter                  status, brief, ticket, services, depends-on
+front matter                  status, state, created, completed, brief, ticket, services, depends-on
 1. Intent                     problème, objectif observable de l'extérieur, non-objectifs
 2. Glossary                   terme, définition, nom dans le code (ou "new")
 3. Invariants                 INV-nn, métier puis techniques : une règle MUST / MUST NEVER,
@@ -195,13 +195,25 @@ front matter                  status, brief, ticket, services, depends-on
                               décisions DEC-nn, chacune avec son ADR (lien, new ou none)
 5. Contracts                  CON-nn : API synchrones, messages et événements, persistance,
                               plus l'impact sur les autres services
-6. Design                     composants, responsabilités, path:line du code existant
+6. Design                     composants, responsabilités, path:line du code existant,
+                              schémas Mermaid : composants, flux nominal, états
 7. Scenarios                  SC-nn en Gherkin, chacun avec "Verifies: INV-nn"
 8. Risks, observability       risques et parades, logs, métriques, corrélation,
    and rollout                feature flag, ordre de déploiement, rollback
 9. Open questions             Q-nn : blocking | non-blocking | resolved
    and assumptions
 ```
+
+Le front matter porte deux champs d'état distincts :
+
+| Champ | Valeurs | Sens | Qui l'écrit |
+|---|---|---|---|
+| `status` | `draft`, `approved` | L'approbation du document, à la gate G2 | `spec`, `drift` quand la spec est corrigée |
+| `state` | `pending`, `in-progress`, `done` | L'avancement de la feature | `spec` à la création (`pending`), `build` au démarrage (`in-progress`), `drift` à la gate G4 (`done`) |
+
+`created` prend la date de création de la spec. `completed` vaut `none`, puis la date de la gate G4.
+
+Les schémas de la section 6.1 donnent une vue rapide de ce qui va être construit : les composants nouveaux et modifiés, le flux du scénario nominal, et le cycle de vie quand la feature en change un. Ils sont en Mermaid, rendu par GitHub et la plupart des éditeurs. Un schéma illustre le texte : `naive-reader` signale un schéma qui le contredit.
 
 Trois règles structurent la spec :
 

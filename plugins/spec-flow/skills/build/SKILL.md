@@ -14,7 +14,7 @@ Avant tout, lis `../review/references/goldfish-protocol.md` (chemin relatif au d
 
 1. Lis `docs/specs/<feature>/plan.md`. S'il manque ou n'est pas en `status: approved`, dis-le, donne `/spec-flow:plan <feature>` et arrête-toi.
 2. Vérifie que la branche courante est celle du champ `branch` du brief. Sinon, dis-le, donne la commande `git switch <branche>` et arrête-toi.
-3. Si le front matter du plan n'a pas de champ `base`, ajoute `base: <sha de HEAD>`. Le contrôle de dérive compare le code à ce commit.
+3. Si le front matter du plan n'a pas de champ `base`, ajoute `base: <sha de HEAD>`. Le contrôle de dérive compare le code à ce commit. Si la spec est en `state: pending`, passe-la en `state: in-progress`. Ce champ suit l'avancement de la feature : il ne change pas le `status` d'approbation de la spec.
 4. Lance une fois toute la suite de tests de « Commands ». Note les tests en échec : ce sont les échecs connus. S'il y en a, montre-les à l'utilisateur et demande s'il faut continuer avec eux.
 5. Annonce que tu commites après chaque tâche validée. Si l'utilisateur refuse, tu ne commites pas.
 

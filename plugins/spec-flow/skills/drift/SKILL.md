@@ -49,6 +49,6 @@ Présente chaque divergence `X1`, `X2`… avec ta recommandation :
 
 ## 5. Gate G4
 
-Quand chaque divergence est décidée et appliquée, passe `drift.md` en `status: accepted`.
+Quand chaque divergence est décidée et appliquée, passe `drift.md` en `status: accepted`, et la spec en `state: done` avec `completed: <date du jour>`.
 
 Termine par l'état final : chemins de la spec et du plan, nombre de tâches, divergences et leur traitement, résultat de la dernière suite de tests. Propose d'ouvrir la PR. Ne la crée pas sans accord. Sa description suit le modèle de PR du repo s'il existe, et les règles de contribution de la section « Repository tooling » du brief.

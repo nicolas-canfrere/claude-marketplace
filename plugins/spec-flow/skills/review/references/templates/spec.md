@@ -1,6 +1,9 @@
 ---
 feature: <feature>
 status: draft
+state: pending
+created: YYYY-MM-DD
+completed: none
 brief: docs/specs/<feature>/brief.md
 ticket: <lien, ou none>
 services: <services concernés>
@@ -61,6 +64,31 @@ depends-on: <chemin d'une autre spec, ou none>
 
 ## 6. Design
 <les composants, ce que chacun possède, comment ils s'appellent. Chaque référence au code existant cite son path:line>
+
+### 6.1 Diagrams
+<des schémas Mermaid, pour voir d'un coup d'œil ce qui va être construit. Un schéma illustre le texte et ne le contredit jamais. Un schéma sans objet : N/A et pourquoi>
+
+#### Components
+<flowchart : les composants nouveaux et modifiés, ceux qu'ils appellent, les services externes. Marque ce qui est nouveau>
+
+```mermaid
+flowchart LR
+    A[<composant existant>] --> B[<composant nouveau>]
+```
+
+#### Nominal flow
+<sequenceDiagram du scénario nominal : qui appelle qui, dans quel ordre, avec les contrats CON-nn échangés>
+
+```mermaid
+sequenceDiagram
+    participant C as <client>
+    participant S as <service>
+    C->>S: <appel, CON-nn>
+    S-->>C: <réponse>
+```
+
+#### States
+<stateDiagram si la feature crée ou change un cycle de vie (statut, état d'une entité). Sinon : N/A et pourquoi>
 
 ## 7. Scenarios
 ### SC-01 — <titre>

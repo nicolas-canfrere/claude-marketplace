@@ -19,6 +19,7 @@ A developer with no access to the author must be able to build the feature from 
 * **Exact contracts**: Each synchronous API, message, event, persisted structure or file format gives its fields, types, constraints, error cases and version. A message gives its producer and its consumers.
 * **Impact on other services**: The spec lists each other service that consumes or produces a changed contract, and says if the deployment must be coordinated.
 * **Explicit dependencies**: The spec lists the dependencies that the feature may add, and the forbidden ones.
+* **Diagrams**: Section 6.1 gives a Mermaid diagram of the components and one of the nominal flow. It gives a state diagram when the feature creates or changes a lifecycle. A diagram that does not apply contains `N/A` and one line that says why. Each diagram agrees with the text: names, calls, order and contracts.
 * **Grounded design**: Each statement about existing code cites a `path:line` that exists. The design reuses an existing component when one fits.
 * **Written decisions**: Each decision gives the choice, the rejected alternatives and the reason.
 * **ADR alignment**: No decision contradicts an ADR of the repository, unless its field "Supersedes" names that ADR. When the repository keeps ADRs, each decision that applies beyond this feature, or that supersedes an ADR, has `ADR: new`.

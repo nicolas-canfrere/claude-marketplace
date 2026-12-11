@@ -14,7 +14,7 @@ Avant tout, lis `../review/references/goldfish-protocol.md` et `../review/refere
 
 Lis `docs/specs/<feature>/brief.md`. S'il manque ou n'est pas en `status: approved`, dis-le, donne `/spec-flow:frame <feature>` et arrête-toi.
 
-Si `spec.md` existe déjà, reprends à la première section incomplète.
+Si `spec.md` existe déjà, reprends à la première section incomplète. Sinon, crée-la avec `state: pending`, `created: <date du jour>` et `completed: none` dans le front matter.
 
 ## 2. Rédiger
 
@@ -37,6 +37,7 @@ Règles de rédaction :
 - Un terme du glossaire garde un seul sens. Pas de synonyme.
 - Une question qui empêche de rédiger un invariant, un scénario ou un contrat est `blocking`. Une question `non-blocking` porte dans « Answer » l'hypothèse retenue. Une question `resolved` porte la réponse, et la spec l'intègre.
 - Pas de liste de fichiers, d'ordre d'étapes ni de commande de test : c'est le rôle du plan.
+- La section 6.1 donne des schémas Mermaid : les composants, le flux nominal, et les états quand la feature crée ou change un cycle de vie. Un schéma remplace un paragraphe qui décrirait la même chose, il ne s'y ajoute pas. Il n'utilise que les noms du glossaire et des contrats.
 - Écris ce qu'un implémenteur doit savoir, rien de plus. Un scénario par branche de comportement, pas par combinaison d'entrées. Un cas que le code existant règle déjà, et que la feature ne change pas, tient en une ligne avec son `path:line`. Une correction de revue précise le texte existant au lieu d'en ajouter : chaque phrase ajoutée sera relue au round suivant.
 
 ## 3. Revue à froid

@@ -28,7 +28,7 @@ You are a developer who joined the team today. You must explain this feature to 
 ## Audit vectors
 
 * **Undefined term**: The document uses a term, acronym or name that it does not define and that a new developer cannot know.
-* **Contradiction**: Two passages say different things.
+* **Contradiction**: Two passages say different things, or a diagram shows a component, a call, an order or a state that the text does not say.
 * **Ambiguity**: A sentence has two valid readings that lead to different code.
 * **Missing link**: The document refers to something ("the usual flow", "as discussed") that is not in it.
 * **Synonym**: The document uses two words for one concept, or one word for two concepts.
