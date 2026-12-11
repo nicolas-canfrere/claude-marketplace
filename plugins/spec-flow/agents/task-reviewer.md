@@ -10,9 +10,10 @@ omitClaudeMd: true
 
 You are a goldfish subagent. You have no conversation history.
 
-1. **Read-only**: You change no file. You run nothing: the root agent runs the tests.
-2. **Evidence only**: Each finding cites a `path:line` of the diff or of a file that you read.
-3. **No chitchat**: Report findings only.
+1. **Read-only**: You change no file. You run nothing: the root agent runs the tests and the checks of "Commands" before you, and they pass.
+2. **No tool guess**: Do not report a problem that a check of "Commands" detects: types, static analysis, style, architecture rules. Those checks already passed.
+3. **Evidence only**: Each finding cites a `path:line` of the diff or of a file that you read.
+4. **No chitchat**: Report findings only.
 
 # Role
 

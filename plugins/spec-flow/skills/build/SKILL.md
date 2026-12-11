@@ -36,7 +36,7 @@ Chaque tâche du plan porte un champ `Status`. Toi seul le changes, toujours dan
 |---|---|---|
 | `todo` | Pas commencée | État initial |
 | `in-progress` | Un implémenteur travaille dessus | Juste avant de lancer l'implémenteur (étape 2) |
-| `blocked` | Elle attend une décision hors de la boucle | Trou dans la spec (étape 3), ou deux échecs de relecture (étape 5) |
+| `blocked` | Elle attend une décision hors de la boucle | Trou dans la spec (étape 3), ou deux échecs de vérification ou de relecture (étape 6) |
 | `done` | Implémentée, relue, vérifiée par toi | Étape 7 |
 
 Pas de parallélisme : les tâches partagent l'arbre de travail.
@@ -58,14 +58,14 @@ Prends les tâches dans l'ordre et regarde la première qui n'est pas `done` :
 3. **Bloqué.** Si l'implémenteur répond `BLOCKED`, sa question montre un trou :
    - **dans le plan** : corrige la tâche, avec l'utilisateur si le choix lui revient, puis relance un nouvel implémenteur depuis la même photo avant. La tâche reste `in-progress`.
    - **dans la spec** : applique P4. Passe la tâche à `- Status: blocked` et ajoute `- Blocked by: <la question, ou le Q-nn ajouté à la spec>`. Avec l'accord de l'utilisateur, corrige la spec et repasse-la en `status: draft`, ainsi que le plan. Arrête la boucle et donne `/spec-flow:flow <feature>`.
-4. **Photo après**, puis relecteur. Écris le diff `git diff <arbre avant> <arbre après>` dans le fichier `<feature>-Tnn.diff` (P2, « Fichier de diff »). Lance l'agent `spec-flow:task-reviewer` :
+4. **Photo après, puis vérifier toi-même.** Prends une photo. Lance toute la suite de tests et les checks de « Commands », avant la relecture : le relecteur ne lance rien, et il ne doit pas deviner ce qu'un check dirait. Ne passe rien à `done` sur la foi d'un rapport. Un test en échec qui n'est pas un échec connu (étape 1.4), ou un check en échec, compte comme un verdict FAIL : écris la sortie de la commande dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md` et passe à l'étape 6.
+5. **Relecteur.** Écris le diff `git diff <arbre avant> <arbre après>` dans le fichier `<feature>-Tnn.diff` (P2, « Fichier de diff »). Lance l'agent `spec-flow:task-reviewer` :
    - standard : `../review/references/standards/plan-standard.md` ;
    - cible : `<chemin absolu du plan>`, task `Tnn` only ;
    - fichiers lisibles : la spec et tout le repo ;
    - fichier de diff : `<chemin absolu du fichier de diff>`.
-5. **Verdict FAIL.** Écris son message final tel quel dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`. Relance un nouvel implémenteur, en ajoutant ce fichier à son prompt comme fichier à relire. Refais l'étape 4. Après deux échecs, passe la tâche à `- Status: blocked`, ajoute `- Blocked by: review failed twice, see <chemin du dernier rapport>`, montre les constats à l'utilisateur et arrête-toi.
-6. **Vérifier toi-même.** Lance toute la suite de tests et les checks de « Commands ». Ne passe rien à `done` sur la foi d'un rapport. Un test en échec qui n'est pas un échec connu (étape 1.4) compte comme un verdict FAIL : écris la sortie de la commande dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`, puis suis l'étape 5 à partir de la relance de l'implémenteur. Cet échec compte dans les deux échecs de l'étape 5.
-7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite les changements de la tâche et le plan, sauf si l'utilisateur a refusé à l'étape 1.5. Le message suit la convention du repo et cite `Tnn`. Si un hook du repo refuse le commit, ne le contourne jamais (`--no-verify`) : sa sortie compte comme un verdict FAIL, comme à l'étape 6.
+6. **Verdict FAIL.** Pour un FAIL du relecteur, écris son message final tel quel dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`. Relance un nouvel implémenteur, en ajoutant ce fichier à son prompt comme fichier à relire. Refais l'étape 4. Après deux échecs, de vérification ou de relecture, passe la tâche à `- Status: blocked`, ajoute `- Blocked by: review failed twice, see <chemin du dernier rapport>`, montre les constats à l'utilisateur et arrête-toi.
+7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite les changements de la tâche et le plan, sauf si l'utilisateur a refusé à l'étape 1.5. Le message suit la convention du repo et cite `Tnn`. Si un hook du repo refuse le commit, ne le contourne jamais (`--no-verify`) : sa sortie compte comme un verdict FAIL, comme à l'étape 4.
 8. **Une ligne pour l'utilisateur** : la tâche, son nouveau statut, les fichiers touchés, les Minor laissés ouverts.
 
 Une tâche `blocked` pour deux échecs de relecture redevient `todo` quand l'utilisateur a décidé quoi faire : corriger la tâche, la découper, ou remonter à la spec.

@@ -32,7 +32,7 @@ Chaque round lance de nouveaux agents. Ne réutilise jamais un agent d'un round 
 
 1. Écarte un constat de `codebase-auditor` sans preuve `path:line`. Vérifie toi-même chaque preuve citée : un `path:line` faux écarte le constat.
 2. Fusionne les constats qui visent le même passage pour le même problème. Garde la gravité la plus haute et note quels relecteurs l'ont soulevé.
-3. Numérote les constats `F1`, `F2`… dans l'ordre Blocker, Major, Minor. La numérotation reprend à `F1` à chaque round.
+3. Numérote les constats dans l'ordre Blocker, Major, Minor, avec un code qui porte le document et le round : `<lettre><n>-F<k>`, où la lettre vaut `B` pour le brief, `S` pour la spec et `P` pour le plan. Par exemple `S2-F1`, `S2-F2`… pour le round 2 de la spec. Ainsi, une réponse ne peut pas viser par erreur un constat d'un autre round.
 4. Pour chaque constat, donne ta recommandation en une ligne :
    - **appliquer** : la proposition, ou ta variante si elle est meilleure ;
    - **décision à écrire** : le constat conteste un choix délibéré, il faut l'écrire dans « Decisions » (P3) ;
@@ -43,7 +43,7 @@ Chaque round lance de nouveaux agents. Ne réutilise jamais un agent d'un round 
 
 Présente les Blocker et les Major un par un : code, gravité, relecteurs, citation, problème, ta recommandation. Groupe les Minor en une liste courte, avec appliquer comme recommandation par défaut.
 
-L'utilisateur répond par codes (« applique F1 à F4, écarte F5 »). Un constat sans réponse n'est pas appliqué.
+L'utilisateur répond par codes (« applique S2-F1 à S2-F4, écarte S2-F5 »). Une réponse sans préfixe (« F1 à F4 ») vise le round en cours. Une réponse qui cite le code d'un autre round, ou qui reprend mot pour mot la réponse d'un round précédent, se vérifie auprès de l'utilisateur avant d'être appliquée. Un constat sans réponse n'est pas appliqué.
 
 ## 5. Écrire le compte rendu du round
 
@@ -57,7 +57,7 @@ Verdicts: <relecteur>: PASS | FAIL, …
 
 | Id | Severity | Reviewers | Location | Problem | Decision |
 |---|---|---|---|---|---|
-| F1 | Blocker | readiness, naive-reader | CON-02 | … | applied |
+| S1-F1 | Blocker | readiness, naive-reader | CON-02 | … | applied |
 ```
 
 `Decision` vaut `applied`, `decision written (DEC-nn)`, `moved to spec`, ou `rejected: <raison>`.

@@ -38,7 +38,7 @@ Règles :
 - Une tâche ne dépend que des tâches au-dessus d'elle.
 - Chaque ligne de la Definition of Done se vérifie par une commande ou par un diff.
 - La Definition of Done a une ligne pour le lancement en local : l'app démarre avec « Run locally », et le scénario nominal marche à la main. Donne la requête, la commande ou la page, et le résultat attendu. Si l'app ne se lance pas en local, écris `N/A` et pourquoi.
-- La Definition of Done a une ligne par règle de contribution du brief : changelog, documentation, migration à déclarer… Une règle qui demande de modifier un fichier se fait dans une tâche, et ce fichier entre dans « Files to touch ».
+- La Definition of Done a une ligne par règle de contribution du brief : changelog, documentation, migration à déclarer… Une règle qui porte sur la PR (titre, description, relecteurs) n'y va pas : elle ne se vérifie qu'une fois la PR ouverte, après `drift`, qui l'applique. Une règle qui demande de modifier un fichier se fait dans une tâche, et ce fichier entre dans « Files to touch ».
 - Chaque décision de la spec qui porte `ADR: new` a une tâche qui écrit l'ADR, dans le dossier et au format des ADR du repo, à partir du `DEC-nn`. Si la décision remplace une ADR, la tâche marque aussi l'ancienne comme remplacée, selon la convention du repo. La Definition of Done a une ligne par ADR à écrire.
 
 ## 3. Revue plan contre spec

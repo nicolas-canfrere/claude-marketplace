@@ -234,7 +234,7 @@ Tasks                         T01, T02… chacune test d'abord
 | `DEC-nn` | Une décision | La spec | Idem |
 | `Q-nn` | Une question ouverte ou une hypothèse | La spec | Idem |
 | `Tnn` | Une tâche | Le plan | Stable pendant le build |
-| `Fn` | Un constat de revue | Un round | Repart à `F1` à chaque round |
+| `<B\|S\|P><n>-Fk` | Un constat de revue : le document (brief, spec, plan), le round, le numéro | Un round | Unique dans toute la revue, par exemple `S2-F1` |
 | `Xn` | Une divergence de dérive | `drift.md` | Stable dans le fichier |
 
 Ces identifiants sont la colle du flow :
@@ -243,7 +243,7 @@ Ces identifiants sont la colle du flow :
 - la matrice de traçabilité relie les `INV` et les `SC` aux `T` et aux tests ;
 - une divergence de dérive cite l'identifiant qu'elle concerne.
 
-Pendant la revue, tu réponds par codes : « applique F1 à F4, écarte F5 ».
+Pendant la revue, tu réponds par codes : « applique S2-F1 à S2-F4, écarte S2-F5 ». Une réponse sans préfixe vise le round en cours.
 
 ### Le statut des tâches
 
@@ -434,9 +434,9 @@ sequenceDiagram
     loop jusqu'à convergence, 3 rounds au plus
         E->>G: gabarit P2 (chemins seulement)
         G-->>E: rapports (constats + verdict)
-        E->>E: vérifie les preuves, fusionne, numérote F1…Fn
+        E->>E: vérifie les preuves, fusionne, numérote S2-F1…
         E->>U: constats Blocker et Major un par un, Minor groupés, avec recommandation
-        U-->>E: « applique F1 à F4, écarte F5 »
+        U-->>E: « applique S2-F1 à S2-F4, écarte S2-F5 »
         E->>E: écrit reviews/<type>-round-<n>.md
         E->>E: applique au document
     end
@@ -456,7 +456,7 @@ sequenceDiagram
    - L'éléphant écarte un constat de `codebase-auditor` qui n'a pas de preuve `path:line`.
    - Il vérifie lui-même chaque preuve citée. Une preuve fausse écarte le constat.
    - Il fusionne les constats qui visent le même passage pour le même problème, en gardant la gravité la plus haute.
-   - Il numérote les constats `F1…Fn`, dans l'ordre Blocker, Major, Minor.
+   - Il numérote les constats `S2-F1`, `S2-F2`…, dans l'ordre Blocker, Major, Minor. Le code porte le document (`B`, `S` ou `P`) et le round : au premier essai, une réponse qui reprenait les codes du round 1 a visé par erreur les constats du round 2.
 4. **Recommandation.** Pour chaque constat, l'éléphant recommande une issue parmi quatre :
 
    | Recommandation | Quand | Effet |
@@ -486,7 +486,7 @@ sequenceDiagram
    - **Test strategy** dit où vit chaque niveau de test et quels identifiants il couvre ;
    - **Files to touch** est l'union des fichiers de toutes les tâches, chacun justifié par un identifiant. Un fichier absent de cette liste ne sera pas modifié ;
    - **Files not to touch** nomme ce qu'un implémenteur serait tenté de modifier : un module voisin, un fichier généré, du code partagé avec d'autres équipes ;
-   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` testé avec son identifiant, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec, l'app lancée en local avec le scénario nominal joué à la main, et une ligne par règle de contribution du brief. « Commands » a une commande pour chaque check de la CI. Une règle de contribution qui demande de modifier un fichier, comme un changelog, se fait dans une tâche. Une décision `ADR: new` a aussi sa tâche, qui écrit l'ADR au format du repo, et sa ligne dans la Definition of Done. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
+   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` testé avec son identifiant, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec, l'app lancée en local avec le scénario nominal joué à la main, et une ligne par règle de contribution du brief, sauf celles qui portent sur la PR : elles ne se vérifient qu'une fois la PR ouverte, et `drift` les applique. « Commands » a une commande pour chaque check de la CI. Une règle de contribution qui demande de modifier un fichier, comme un changelog, se fait dans une tâche. Une décision `ADR: new` a aussi sa tâche, qui écrit l'ADR au format du repo, et sa ligne dans la Definition of Done. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
 
    Chaque tâche suit ce format :
 
@@ -557,12 +557,12 @@ flowchart TD
     C -->|le plan| CP[corriger la tâche<br/>avec l'utilisateur si besoin] --> I
     C -->|la spec| STOP([status: blocked<br/>arrêt : P4])
     I -->|DONE| B[photo après]
-    B --> R[task-reviewer<br/>poisson rouge]
+    B --> V[l'éléphant lance lui-même<br/>toute la suite et les checks]
+    V -->|nouvel échec| W
+    V -->|vert| R[task-reviewer<br/>poisson rouge]
     R -->|FAIL, moins de 2 échecs| W[écrire reviews/build-Tnn-round-k.md] --> I
     R -->|FAIL, 2 échecs| U([status: blocked<br/>l'utilisateur décide])
-    R -->|PASS| V[l'éléphant lance lui-même<br/>toute la suite et les checks]
-    V -->|nouvel échec| W
-    V --> K[status: done<br/>commit, sauf refus]
+    R -->|PASS| K[status: done<br/>commit, sauf refus]
     K --> N([tâche suivante])
 ```
 
@@ -585,9 +585,9 @@ flowchart TD
 
    Si l'une de ces règles l'empêche d'avancer, ou si rien ne tranche un choix, il répond `BLOCKED` avec sa question.
 2. **Le cas `BLOCKED`** signale un trou. S'il est dans le plan (P3), l'éléphant corrige la tâche, puis relance un nouvel implémenteur à partir de la même photo. La tâche reste `in-progress`. S'il est dans la spec (P4), la tâche passe à `blocked`, la spec et le plan repassent en `draft`, et la boucle s'arrête.
-3. **Le relecteur** (agent `spec-flow:task-reviewer`) lit la tâche, les éléments de spec cités et le fichier de diff. Il ne lance rien : c'est l'éléphant qui lance les tests, à l'étape 5. Il vérifie aussi trois points : les fichiers modifiés restent dans la liste, aucun invariant n'est cassé, aucune dépendance interdite n'est ajoutée. Son verdict est FAIL s'il trouve un Blocker ou un Major.
+3. **Le relecteur** (agent `spec-flow:task-reviewer`) lit la tâche, les éléments de spec cités et le fichier de diff. Il ne lance rien : l'éléphant a déjà lancé les tests et les checks, à l'étape 5, et le relecteur ne signale pas ce qu'un check détecte. Il vérifie aussi trois points : les fichiers modifiés restent dans la liste, aucun invariant n'est cassé, aucune dépendance interdite n'est ajoutée. Son verdict est FAIL s'il trouve un Blocker ou un Major.
 4. **Le cas FAIL.** L'éléphant écrit le rapport dans un fichier. Un nouvel implémenteur reçoit ce fichier comme rapport à corriger en premier. Après deux échecs, la tâche passe à `blocked`, et l'éléphant s'arrête et te montre les constats.
-5. **La vérification.** L'éléphant ne passe rien à `done` sur la foi d'un rapport. Il lance lui-même toute la suite de tests et les checks. Une régression se voit donc à la tâche qui la cause, pas à la Definition of Done. Un test en échec qui n'est pas un échec connu compte comme un verdict FAIL.
+5. **La vérification**, avant la relecture. L'éléphant ne passe rien à `done` sur la foi d'un rapport. Il lance lui-même toute la suite de tests et les checks. Il le fait avant le relecteur, qui ne peut rien lancer : au premier essai, un relecteur a rendu un FAIL en devinant une erreur de PHPStan que l'outil ne produisait pas. Une régression se voit donc à la tâche qui la cause, pas à la Definition of Done. Un test en échec qui n'est pas un échec connu compte comme un verdict FAIL.
 6. **Le compte rendu.** Une ligne par tâche : les fichiers touchés et les Minor laissés ouverts.
 
 Si un hook du repo refuse un commit, l'éléphant ne le contourne jamais : sa sortie compte comme un verdict FAIL.

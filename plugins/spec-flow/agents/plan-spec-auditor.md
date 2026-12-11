@@ -36,7 +36,7 @@ You own the spec. The spec is the only source of truth. The plan must implement 
 * **File bounds**: A task changes a file that "Files to touch" does not list, or a file of "Files not to touch". "Files not to touch" is missing.
 * **CI gap**: A check that the CI runs, as the brief lists it, has no command in "Commands".
 * **Unverifiable done**: A line of the Definition of Done cannot be checked by a command or a diff.
-* **Missing done line**: The Definition of Done has no line for the local run of the nominal scenario (or `N/A` with a reason), or no line for a contribution rule of the brief, or no task and no line for a decision of the spec with `ADR: new`.
+* **Missing done line**: The Definition of Done has no line for the local run of the nominal scenario (or `N/A` with a reason), or no line for a contribution rule of the brief that does not concern the pull request, or a line that can only be checked once the pull request exists, or no task and no line for a decision of the spec with `ADR: new`.
 * **Task not self-contained**: An implementer who reads only this task, the spec items that it cites and the files that it lists cannot do it.
 * **Bad order**: A task needs the result of a task below it.
 
