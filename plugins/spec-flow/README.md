@@ -502,6 +502,7 @@ sequenceDiagram
      1. Write the tests. Run `<commande>`. Expected: fail on <raison>.
      2. <étape de code, avec les signatures et les noms exacts>
      3. Run `<commande>`. Expected: pass.
+     4. Refactor the code of this task in the listed files: remove duplication, clarify names. Keep the behaviour. Run `<commande>`. Expected: pass.
    - Done when: <critère vérifiable>
    ```
 
@@ -567,6 +568,7 @@ flowchart TD
    - il lit la tâche, les sections « Test strategy », « Files not to touch » et « Commands » du plan, les éléments de spec cités, la section 4.2 de la spec et les fichiers à lire ;
    - il écrit les tests, chacun avec l'identifiant de son scénario, et vérifie qu'ils échouent pour la raison attendue ;
    - il écrit le code et vérifie que les tests passent ;
+   - il remanie le code de la tâche dans les fichiers listés, sans changer son comportement, et relance les tests ;
    - il lance les checks sur ses fichiers.
 
    Il suit huit règles :
@@ -657,7 +659,7 @@ Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, 
 | `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, une Definition of Done invérifiable, les tâches qui ne tiennent pas seules, le mauvais ordre |
 | `traceability` | plan | Un ingénieur qualité | **La spec et le plan seuls** | Il produit la matrice `INV` et `SC` → tâches → tests |
 | `implementer` | build | Un développeur qui reçoit une tâche | La tâche, la spec, le repo | Il implémente, test d'abord, dans les fichiers listés, sans casser d'invariant ni ajouter de dépendance interdite, ou il répond `BLOCKED` |
-| `task-reviewer` | build | Un relecteur qui ignore l'intention de l'implémenteur | La tâche, la spec, le diff | Une tâche non faite, une dérive de contrat, un invariant cassé, du périmètre en trop, un fichier hors liste, une dépendance interdite, des tests faibles ou sans identifiant, des défauts, des conventions cassées |
+| `task-reviewer` | build | Un relecteur qui ignore l'intention de l'implémenteur | La tâche, la spec, le diff | Une tâche non faite, une dérive de contrat, un invariant cassé, du périmètre en trop, un fichier hors liste, une dépendance interdite, des tests faibles ou sans identifiant, la dette de design que le remaniement aurait dû retirer, un remaniement qui change le comportement, des défauts, des conventions cassées |
 | `drift-auditor` | drift | Un comparateur neutre | La spec, le diff depuis `base`, le repo **sans le plan** | Le code manquant, les scénarios sans test, les invariants cassés, les écarts de contrat, de comportement, de décision ou de dépendance, le code non documenté |
 
 ### Pourquoi quatre relecteurs pour la spec

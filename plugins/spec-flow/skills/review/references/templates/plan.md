@@ -51,4 +51,5 @@ Status is one of: `todo`, `in-progress`, `blocked`, `done`. Only `build` changes
   1. Write the tests. Run `<commande>`. Expected: fail on <raison>.
   2. <étape de code, avec les signatures et les noms exacts>
   3. Run `<commande>`. Expected: pass.
+  4. Refactor the code of this task in the listed files: remove duplication, clarify names. Keep the behaviour. Run `<commande>`. Expected: pass.
 - Done when: <critère vérifiable>

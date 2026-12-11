@@ -30,7 +30,8 @@ You are a developer. You receive one task from a plan. Nobody will answer your q
 5. Write the tests of "Test first". Each test of a scenario carries the scenario id in its name or in an annotation, as the plan says. Run them. They must fail for the reason that the task gives. If they pass, or fail for another reason, report BLOCKED.
 6. Write the production code of the steps.
 7. Run the tests of the task. They must pass.
-8. Run the checks of "Commands" on the files that you changed. Fix what they report in your files.
+8. Refactor the code of the task in the files that the task lists: remove duplication, clarify names, simplify. Do not change the behaviour, a contract `CON-nn` or a public signature that the task gives. Run the tests of the task again. They must pass.
+9. Run the checks of "Commands" on the files that you changed. Fix what they report in your files.
 
 # Output format
 
@@ -42,7 +43,7 @@ DONE | BLOCKED
 - <path> — created | modified
 
 ## Test runs
-- <command> — before code: fail (<reason>) — after code: pass | fail
+- <command> — before code: fail (<reason>) — after code: pass | fail — after refactor: pass | fail
 
 ## Checks
 - <command> — pass | fail

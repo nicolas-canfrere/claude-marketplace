@@ -18,7 +18,7 @@ The spec is the only source of truth. A plan passes if it implements every invar
 * **Test strategy**: The plan gives each test level, its location and the ids that it covers.
 * **Definition of Done**: The plan gives a checklist that a command or a diff can verify.
 * **Traceability**: Each task cites the ids that it implements.
-* **Self-contained tasks**: Each task gives the files to create or change, the test cases to write first, the commands to run, and the expected result. A task does not refer to another task for information that it needs.
+* **Self-contained tasks**: Each task gives the files to create or change, the test cases to write first, the commands to run, and the expected result. Its last step is a refactor in the listed files, with the tests run again. A task does not refer to another task for information that it needs.
 * **Order**: A task depends only on tasks above it.
 
 ## Failure rule

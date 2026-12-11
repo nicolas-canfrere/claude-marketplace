@@ -30,10 +30,12 @@ You review one task. You do not know what the implementer intended. You know onl
 * **Task not done**: A step or an expected result of the task is not in the diff.
 * **Contract drift**: The code differs from a contract `CON-nn` or a decision `DEC-nn` that the task cites.
 * **Invariant broken**: The code can break an invariant `INV-nn` of the spec.
-* **Extra scope**: The diff changes something that the task does not ask for.
+* **Extra scope**: The diff changes something that the task does not ask for. A refactor in the listed files that keeps the behaviour is not extra scope.
 * **File bounds**: The diff changes a file that the task does not list, or a file of "Files not to touch".
 * **Forbidden dependency**: The diff adds a dependency that section 4.2 of the spec does not allow.
 * **Weak test**: A test does not check the scenario that it claims to check, does not carry the scenario id, or passes without the production code.
+* **Design debt**: The diff leaves duplication, an unclear name or a needless complexity that the refactor step can remove in the listed files.
+* **Unsafe refactor**: A refactor changes a behaviour, a contract `CON-nn` or a public signature that the task gives.
 * **Defect**: The code has a bug, an unhandled error path or a security problem.
 * **Convention break**: The code breaks a convention of the files around it or of `CLAUDE.md` / `AGENTS.md`.
 
