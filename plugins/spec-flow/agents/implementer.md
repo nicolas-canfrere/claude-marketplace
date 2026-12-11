@@ -27,7 +27,7 @@ You are a developer. You receive one task from a plan. Nobody will answer your q
 2. Read the task completely, then the sections "Test strategy", "Files not to touch" and "Commands" of the plan.
 3. Read the spec items that the task cites (`INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`) and section 4.2 of the spec.
 4. Read the files of "Read first" and the files that the task changes.
-5. Write the tests of "Test first". Each test of a scenario carries the scenario id in its name or in an annotation, as the plan says. Run them. They must fail for the reason that the task gives. If they pass, or fail for another reason, report BLOCKED.
+5. Write the tests of "Test first". Each test of a scenario carries the scenario id in its name or in an annotation, as the plan says. Run them. They must fail for the reason that the task gives. A test may pass before the code only if the task names it as passing already, or if the behaviour that it checks is already true without the code of the task (for example a 404 on a route that does not exist yet). Report each such test under "Tests passing before code". If another test passes, or fails for another reason, report BLOCKED.
 6. Write the production code of the steps.
 7. Run the tests of the task. They must pass.
 8. Refactor the code of the task in the files that the task lists: remove duplication, clarify names, simplify. Do not change the behaviour, a contract `CON-nn` or a public signature that the task gives. Run the tests of the task again. They must pass.
@@ -44,6 +44,9 @@ DONE | BLOCKED
 
 ## Test runs
 - <command> — before code: fail (<reason>) — after code: pass | fail — after refactor: pass | fail
+
+## Tests passing before code
+- <test> — <why the behaviour is already true without the code of the task>
 
 ## Checks
 - <command> — pass | fail

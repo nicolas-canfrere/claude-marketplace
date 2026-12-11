@@ -16,11 +16,15 @@ Lis `docs/specs/<feature>/brief.md`. S'il manque ou n'est pas en `status: approv
 
 Si `spec.md` existe déjà, reprends à la première section incomplète.
 
-## 2. Rédiger section par section
+## 2. Rédiger
 
 Écris `docs/specs/<feature>/spec.md` à partir du gabarit `../review/references/templates/spec.md` (chemin relatif au dossier de ce skill). Lis-le avant de commencer. Garde l'ordre, la numérotation et les titres de ses sections : les standards et les agents citent la spec par numéro de section, par exemple « section 4.2 ».
 
-Rédige dans l'ordre du gabarit : pourquoi, quoi, contraintes, comment, vérification. Après chaque section de 1 à 8, montre-la et attends le retour de l'utilisateur avant la suivante. Écris le fichier au fil de l'eau : une session interrompue ne perd rien.
+Avant de rédiger, demande à l'utilisateur comment il veut relire :
+- **d'un bloc** (recommandé quand le brief approuvé tranche déjà l'approche) : tu rédiges toute la spec, puis tu lui donnes le chemin et la liste des choix qui ne viennent pas du brief, avant la revue à froid ;
+- **section par section** : après chaque section de 1 à 8, tu la montres et tu attends son retour avant la suivante.
+
+Ne change pas de mode sans le lui demander. Rédige dans l'ordre du gabarit : pourquoi, quoi, contraintes, comment, vérification. Écris le fichier au fil de l'eau : une session interrompue ne perd rien.
 
 Règles de rédaction :
 - Un identifiant `INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`, `Q-nn` ne change jamais. Un élément supprimé laisse son numéro libre à jamais.

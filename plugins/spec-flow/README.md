@@ -406,7 +406,7 @@ La branche n'est jamais poussée par le flow.
 **Fonctionnement.**
 
 1. **Vérifier l'entrée** : le brief doit être approuvé. Si `spec.md` existe déjà, la rédaction reprend à la première section incomplète.
-2. **Rédiger section par section**, avec le squelette décrit en [section 4](#la-structure-de-la-spec). Après chacune des sections 1 à 8, l'éléphant te la montre et attend ton retour. Il écrit le fichier au fil de l'eau, si bien qu'une interruption ne perd rien.
+2. **Rédiger**, avec le squelette décrit en [section 4](#la-structure-de-la-spec). L'éléphant te demande d'abord comment tu veux relire : d'un bloc, avec la liste des choix qui ne viennent pas du brief, ou section par section, en attendant ton retour après chacune des sections 1 à 8. Il ne change pas de mode sans te le demander. Il écrit le fichier au fil de l'eau, si bien qu'une interruption ne perd rien.
 3. **Respecter les règles de rédaction :**
    - les identifiants sont stables ;
    - un invariant est une seule règle testable, et chaque scénario vérifie au moins un invariant ;
@@ -466,7 +466,7 @@ sequenceDiagram
    | **remonter à la spec** | Revue de plan : c'est la spec qui est fausse ou incomplète | La spec repasse en `draft`, la revue du plan s'arrête (P4) |
    | **écarter** | Le constat est faux | L'éléphant le justifie, preuve à l'appui |
 
-5. **Arbitrage.** Les Blocker et les Major te sont présentés un par un, les Minor en une liste groupée. Un constat auquel tu ne réponds pas n'est pas appliqué.
+5. **Arbitrage.** Les Blocker et les Major te sont présentés un par un, et un Blocker ou un Major auquel tu ne réponds pas n'est pas appliqué. Les Minor arrivent en une liste groupée, chacun avec la décision de l'éléphant, que tu peux changer. Quand un round ne contient que des Minor, l'éléphant les traite sans attendre, puis te montre la liste.
 6. **Compte rendu.** L'éléphant écrit `reviews/<type>-round-<n>.md` : une ligne par constat, avec sa décision (`applied`, `decision written (DEC-nn)`, `moved to spec` ou `rejected: <raison>`).
 7. **Boucle.** Voir la [section 8](#8-gravités-rounds-et-convergence).
 8. **Retour.** `review` ne change jamais le `status` du document. La gate appartient au skill qui l'a appelé.
@@ -499,7 +499,7 @@ sequenceDiagram
    - Test first: `<path du test>`
      - <SC-01 : entrée, résultat attendu, nom ou annotation du test>
    - Steps:
-     1. Write the tests. Run `<commande>`. Expected: fail on <raison>.
+     1. Write the tests. Run `<commande>`. Expected: fail on <raison>. <Si un test passe déjà avant le code parce que le comportement est déjà vrai, par exemple un 404 sur une route absente : nomme-le et donne la raison>
      2. <étape de code, avec les signatures et les noms exacts>
      3. Run `<commande>`. Expected: pass.
      4. Refactor the code of this task in the listed files: remove duplication, clarify names. Keep the behaviour. Run `<commande>`. Expected: pass.
@@ -568,7 +568,7 @@ flowchart TD
 
 1. **L'implémenteur** (agent `spec-flow:implementer`, sous Opus) :
    - il lit la tâche, les sections « Test strategy », « Files not to touch » et « Commands » du plan, les éléments de spec cités, la section 4.2 de la spec et les fichiers à lire ;
-   - il écrit les tests, chacun avec l'identifiant de son scénario, et vérifie qu'ils échouent pour la raison attendue ;
+   - il écrit les tests, chacun avec l'identifiant de son scénario, et vérifie qu'ils échouent pour la raison attendue. Un test peut passer avant le code si le comportement qu'il vérifie est déjà vrai, par exemple un 404 sur une route qui n'existe pas encore : il le signale dans son rapport ;
    - il écrit le code et vérifie que les tests passent ;
    - il remanie le code de la tâche dans les fichiers listés, sans changer son comportement, et relance les tests ;
    - il lance les checks sur ses fichiers.

@@ -41,9 +41,9 @@ Chaque round lance de nouveaux agents. Ne réutilise jamais un agent d'un round 
 
 ## 4. Faire trancher l'utilisateur
 
-Présente les Blocker et les Major un par un : code, gravité, relecteurs, citation, problème, ta recommandation. Groupe les Minor en une liste courte, avec appliquer comme recommandation par défaut.
+Présente les Blocker et les Major un par un : code, gravité, relecteurs, citation, problème, ta recommandation. Groupe les Minor en une liste courte, chacun avec ta décision : appliquer ou écarter.
 
-L'utilisateur répond par codes (« applique S2-F1 à S2-F4, écarte S2-F5 »). Une réponse sans préfixe (« F1 à F4 ») vise le round en cours. Une réponse qui cite le code d'un autre round, ou qui reprend mot pour mot la réponse d'un round précédent, se vérifie auprès de l'utilisateur avant d'être appliquée. Un constat sans réponse n'est pas appliqué.
+L'utilisateur répond par codes (« applique S2-F1 à S2-F4, écarte S2-F5 »). Une réponse sans préfixe (« F1 à F4 ») vise le round en cours. Une réponse qui cite le code d'un autre round, ou qui reprend mot pour mot la réponse d'un round précédent, se vérifie auprès de l'utilisateur avant d'être appliquée. Un Blocker ou un Major sans réponse n'est pas appliqué. Un Minor suit ta décision, sauf si l'utilisateur la change : quand un round ne contient que des Minor, applique-les, puis montre-lui la liste avec ta décision pour chacun.
 
 ## 5. Écrire le compte rendu du round
 
