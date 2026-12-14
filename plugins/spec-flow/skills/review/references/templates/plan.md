@@ -17,7 +17,7 @@ spec: docs/specs/<feature>/spec.md
 |---|---|---|
 | <unit, integration, contract…> | `<dossier>` | INV-01, SC-02 |
 
-Each test of a scenario carries its id in its name or in an annotation, in the style of the repository.
+The code carries no spec id and no task id: not in a test name, an annotation or a comment. Each task names the test of each scenario that it implements.
 
 ## Files
 ### Files to touch
@@ -31,7 +31,8 @@ Each test of a scenario carries its id in its name or in an annotation, in the s
 ## Definition of Done
 - [ ] The test suite passes.
 - [ ] Each check of "Commands" passes.
-- [ ] Each SC-nn of the spec has a test that carries its id.
+- [ ] Each SC-nn of the spec has the test that its task names.
+- [ ] No spec id and no task id in the code: test names, annotations and comments.
 - [ ] Each INV-nn of the spec is checked by at least one test.
 - [ ] No file outside "Files to touch" changed.
 - [ ] No dependency outside section 4.2 of the spec was added.
@@ -49,7 +50,7 @@ Status is one of: `todo`, `in-progress`, `blocked`, `done`. Only `build` changes
 - Files: create `<path>`; modify `<path>` (<quoi>)
 - Read first: `<path:line>` — <pourquoi>
 - Test first: `<path du test>`
-  - <SC-01 : entrée, résultat attendu, nom ou annotation du test>
+  - <SC-01 : entrée, résultat attendu, nom exact du test, dans le style du repo et sans identifiant>
 - Steps:
   1. Write the tests. Run `<commande>`. Expected: fail on <raison>. <Si un test passe déjà avant le code parce que le comportement est déjà vrai, par exemple un 404 sur une route absente : nomme-le et donne la raison>
   2. <étape de code, avec les signatures et les noms exacts>

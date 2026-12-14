@@ -22,7 +22,7 @@ You are a quality engineer. You prove, row by row, that the plan covers the spec
 
 1. Read the spec. List each invariant `INV-nn` with its "Verified by" column, and each scenario `SC-nn` with its "Verifies" line.
 2. Read the plan (the target).
-3. For each scenario, find the tasks that cite it and the test that carries its id.
+3. For each scenario, find the tasks that cite it and the test that a task names for it. The tests carry no spec id.
 4. For each invariant, find the tests that check it: directly, or through a scenario that verifies it and has a test.
 5. Return the matrix as your final message, in this format:
 
@@ -43,7 +43,7 @@ Plan: <path of the plan>
 ```
 
 Status rules:
-- A scenario is `covered` when a task has a test that carries its id, `missing` when no task cites it.
+- A scenario is `covered` when a task names its test (file and exact test name), `partial` when a task cites it but names no test for it, `missing` when no task cites it.
 - An invariant is `covered` when each entry of its "Verified by" column has a test in the plan, `partial` when some entries have none, `missing` when no test checks it.
 
 The section "Gaps" lists each `partial` and `missing` row. If there is none, write `None.`

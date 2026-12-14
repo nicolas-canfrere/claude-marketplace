@@ -8,7 +8,7 @@ The spec is the only source of truth. A plan passes if it implements every invar
 
 ## Requirements
 
-* **Scenario coverage**: Each scenario `SC-nn` of the spec has a task with a test whose name or annotation carries the id.
+* **Scenario coverage**: Each scenario `SC-nn` of the spec has a task that names the test of the scenario: its file and its exact test name.
 * **Invariant coverage**: Each invariant `INV-nn` of the spec is checked by at least one test of the plan, directly or through a scenario.
 * **No extra scope**: Each task traces to at least one `INV-nn`, `SC-nn` or `CON-nn` of the spec, or to a contribution rule of the brief, or to a decision of the spec with `ADR: new`.
 * **Identical contracts**: Fields, types, error cases, message schemas and versions match the contracts `CON-nn` of the spec exactly.
@@ -21,6 +21,9 @@ The spec is the only source of truth. A plan passes if it implements every invar
 * **Traceability**: Each task cites the ids that it implements.
 * **Self-contained tasks**: Each task gives the files to create or change, the test cases to write first, the commands to run, and the expected result. Its last step is a refactor in the listed files, with the tests run again. A task does not refer to another task for information that it needs.
 * **Order**: A task depends only on tasks above it.
+* **No spec id in the code**: No task asks for a spec id (`INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`, `Q-nn`) or a task id in a test name, an annotation or a comment. The ids start again at 01 in each spec: an id in the code also matches the same id of the next feature. The plan and the traceability matrix hold the link between a scenario and its test.
+* **Nothing prepared for later**: Each property, parameter, method and call that a task creates is read by a test of the same task. A task keeps nothing for a later task. Each task alone passes each check of "Commands".
+* **Safe intermediate states**: When a task makes reachable a code path that only a later task completes or secures, the task writes a guard that refuses this path, with its test. The later task removes the guard.
 
 ## Failure rule
 

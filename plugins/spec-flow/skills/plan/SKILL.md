@@ -20,7 +20,7 @@ Si `plan.md` existe déjà, c'est une révision après un changement de la spec 
 - une tâche `blocked` dont la cause est levée repasse à `todo`. Retire sa ligne `Blocked by` ;
 - repasse le plan en `status: draft`, puis reprends à l'étape 3.
 
-Lis la section « Repository tooling » du brief. Reprends ses commandes dans « Commands », après avoir vérifié chacune dans le repo. Corrige une commande fausse dans le brief, et complète une ligne `none found` si le repo fournit la commande. « Commands » a une commande pour chaque check que lance la CI. Relève les niveaux de test qui existent et leur emplacement. Lis un test existant de la même zone pour reprendre sa structure et la façon dont il porte un nom ou une annotation.
+Lis la section « Repository tooling » du brief. Reprends ses commandes dans « Commands », après avoir vérifié chacune dans le repo. Corrige une commande fausse dans le brief, et complète une ligne `none found` si le repo fournit la commande. « Commands » a une commande pour chaque check que lance la CI. Relève les niveaux de test qui existent et leur emplacement. Lis un test existant de la même zone pour reprendre sa structure et la façon dont ses tests sont nommés.
 
 ## 2. Écrire le plan
 
@@ -36,6 +36,11 @@ Règles :
 - Une tâche se suffit à elle-même. Elle ne dit jamais « comme dans T03 » : elle répète ce qu'il faut.
 - Les signatures, noms de classes, de champs et de fichiers sont donnés exactement. Le code de production n'est écrit en entier que lorsqu'il est la seule façon de lever une ambiguïté.
 - Une tâche ne dépend que des tâches au-dessus d'elle.
+- Chaque tâche nomme le test de chaque `SC-nn` qu'elle implémente : son fichier et son nom exact. Aucun identifiant de la spec ni de tâche n'entre dans le code : ni nom de test, ni annotation, ni commentaire. Les identifiants repartent de 01 à chaque spec : un `SC-01` laissé dans un test répondrait aussi au `SC-01` de la feature suivante.
+- Une tâche ne prépare rien pour une tâche suivante. Chaque propriété, paramètre, méthode ou appel qu'elle crée est lu par un test de cette même tâche. Prise seule, elle passe chaque check de « Commands » : une propriété jamais lue échoue à l'analyse statique, et un appel sans effet visible laisse un mutant.
+- Aucun état intermédiaire dangereux. Si une tâche rend atteignable un chemin de code qu'une tâche suivante termine ou sécurise, elle écrit une garde qui refuse ce chemin, avec son test. La tâche suivante retire la garde.
+- Un fichier de données lu par un test vit dans les dossiers de tests du repo, même si la spec en décrit le contenu.
+- Un comportement que tu as constaté par un essai (une bibliothèque, le runtime, un outil) vaut pour le code que tu as exécuté. Écris dans la tâche le code exact de l'essai, la version et son étendue : un cas, ou un balayage de n cas. Un essai fait sur un autre code que celui que la tâche fait écrire ne prouve rien pour elle.
 - Chaque ligne de la Definition of Done se vérifie par une commande ou par un diff.
 - La Definition of Done a une ligne pour le lancement en local : l'app démarre avec « Run locally », et le scénario nominal marche à la main. Donne la requête, la commande ou la page, et le résultat attendu. Si l'app ne se lance pas en local, écris `N/A` et pourquoi.
 - La Definition of Done a une ligne par règle de contribution du brief : changelog, documentation, migration à déclarer… Une règle qui porte sur la PR (titre, description, relecteurs) n'y va pas : elle ne se vérifie qu'une fois la PR ouverte, après `drift`, qui l'applique. Une règle qui demande de modifier un fichier se fait dans une tâche, et ce fichier entre dans « Files to touch ».

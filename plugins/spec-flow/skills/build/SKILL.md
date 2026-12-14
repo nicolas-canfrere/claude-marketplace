@@ -64,7 +64,9 @@ Prends les tâches dans l'ordre et regarde la première qui n'est pas `done` :
    - cible : `<chemin absolu du plan>`, task `Tnn` only ;
    - fichiers lisibles : la spec et tout le repo ;
    - fichier de diff : `<chemin absolu du fichier de diff>`.
-6. **Verdict FAIL.** Pour un FAIL du relecteur, écris son message final tel quel dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`. Relance un nouvel implémenteur, en ajoutant ce fichier à son prompt comme fichier à relire. Refais l'étape 4. Après deux échecs, de vérification ou de relecture, passe la tâche à `- Status: blocked`, ajoute `- Blocked by: review failed twice, see <chemin du dernier rapport>`, montre les constats à l'utilisateur et arrête-toi.
+
+   Écris son message final tel quel dans `docs/specs/<feature>/reviews/build-Tnn-round-<k>.md`, que le verdict soit PASS ou FAIL : les Minor d'un PASS restent ainsi sur disque (P1). Vérifie toi-même chaque preuve `path:line` de chaque constat, Minor compris, avant de l'appliquer ou de le relayer à l'utilisateur. Une preuve fausse écarte le constat : écris-le dans la section « Decision » du fichier (étape 6). Si elle écarte le dernier Blocker ou Major, le verdict devient PASS.
+6. **Verdict FAIL.** Si tu retiens une autre correction que celle que propose un constat, si tu en écartes un, ou si tu as corrigé la tâche dans le plan, écris-le en tête de `build-Tnn-round-<k>.md`, sous un titre `## Decision` : une ligne par constat concerné, avec ce qu'il faut faire à la place. L'implémenteur suit cette section et la tâche avant les propositions du relecteur. Relance un nouvel implémenteur, en ajoutant ce fichier à son prompt comme fichier à relire. Refais l'étape 4. Après deux échecs, de vérification ou de relecture, passe la tâche à `- Status: blocked`, ajoute `- Blocked by: review failed twice, see <chemin du dernier rapport>`, montre les constats à l'utilisateur et arrête-toi.
 7. **Terminer.** Passe la tâche à `- Status: done` et retire sa ligne `Started from`. Commite les changements de la tâche et le plan, sauf si l'utilisateur a refusé à l'étape 1.5. Le message suit la convention du repo et cite `Tnn`. Si un hook du repo refuse le commit, ne le contourne jamais (`--no-verify`) : sa sortie compte comme un verdict FAIL, comme à l'étape 4.
 8. **Une ligne pour l'utilisateur** : la tâche, son nouveau statut, les fichiers touchés, les Minor laissés ouverts.
 
@@ -74,7 +76,8 @@ Une tâche `blocked` pour deux échecs de relecture redevient `todo` quand l'uti
 
 Quand toutes les tâches sont `done`, vérifie chaque ligne de la section « Definition of Done » du plan, toi-même, par sa commande ou par un diff :
 - les tests et les checks : lance les commandes de « Commands » et montre leur résultat réel ;
-- les identifiants de scénario : cherche chaque `SC-nn` de la spec dans les tests ;
+- les tests de scénario : pour chaque `SC-nn` de la spec, vérifie que le test nommé par sa tâche existe, dans le fichier qu'elle donne ;
+- les identifiants : cherche les identifiants de la spec (`INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`, `Q-nn`) dans les lignes ajoutées de `git diff <base> <photo> -- . ':!docs/specs/<feature>'`. Il ne doit y en avoir aucun. Ne cherche pas `Tnn` par motif : il se confond avec des données de test. Un identifiant de tâche dans le code se voit à la relecture de chaque tâche ;
 - les fichiers : prends une photo et compare `git diff --name-only <base> <photo> -- . ':!docs/specs/<feature>'` à « Files to touch » ;
 - les dépendances : compare les manifestes de dépendances du repo entre `<base>` et la photo à la section 4.2 de la spec ;
 - le lancement en local : démarre l'app avec la commande « Run locally », joue le scénario nominal comme la ligne l'indique, montre le résultat réel, puis arrête l'app ;

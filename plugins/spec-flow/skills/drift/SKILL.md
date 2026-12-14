@@ -32,10 +32,10 @@ Lis `docs/specs/<feature>/plan.md`. Si une tâche n'est pas en `Status: done` ou
 
 ## 3. Faire trancher l'utilisateur
 
-Lis `drift.md`. Vérifie chaque preuve `path:line` : écarte une divergence dont la preuve est fausse, et dis-le.
+Lis `drift.md`. Vérifie chaque preuve `path:line` : écarte une divergence dont la preuve est fausse, et dis-le. Écarte aussi une divergence qui reproche au code de ne pas porter un identifiant de la spec : c'est voulu.
 
 Présente chaque divergence `X1`, `X2`… avec ta recommandation :
-- **corriger le code** : le code s'écarte d'un invariant, d'un scénario ou d'un contrat sans raison valable, ou un scénario n'a pas de test qui porte son identifiant ;
+- **corriger le code** : le code s'écarte d'un invariant, d'un scénario ou d'un contrat sans raison valable, ou aucun test ne vérifie un scénario ;
 - **corriger la spec** : le code a raison et la spec doit le dire (P4 en sens inverse : la spec reste la source de vérité, donc elle doit décrire le code livré) ;
 - **accepter** : l'écart est sans effet. Dis pourquoi.
 

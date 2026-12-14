@@ -22,6 +22,7 @@ docs/specs/<feature>/
   plan-traceability.md
   reviews/
     <cible>-round-<n>.md    constats dédoublonnés et décision de l'utilisateur
+    build-Tnn-round-<k>.md  rapport du relecteur d'une tâche, PASS ou FAIL, et décision de l'éléphant s'il y en a une
     drift.md                status: open | accepted
 ```
 
@@ -40,7 +41,7 @@ Un poisson rouge est un appel à l'outil `Agent` avec un agent du plugin, `subag
 | `brief-challenger`, `naive-reader`, `design-critic`, `codebase-auditor`, `readiness`, `plan-spec-auditor`, `traceability`, `task-reviewer`, `drift-auditor` | haiku | `Read`, `Grep`, `Glob`. Sans `CLAUDE.md` chargé |
 | `implementer` | opus | tous |
 
-Les relecteurs ne peuvent ni écrire ni lancer de commande. Leur rapport est leur message final. Quand un rapport doit devenir un fichier (`plan-traceability.md`, `drift.md`, `build-Tnn-round-<k>.md`), l'éléphant l'écrit tel quel.
+Les relecteurs ne peuvent ni écrire ni lancer de commande. Leur rapport est leur message final. Quand un rapport doit devenir un fichier (`plan-traceability.md`, `drift.md`, `build-Tnn-round-<k>.md`), l'éléphant l'écrit tel quel. Seule exception : en tête de `build-Tnn-round-<k>.md`, il peut ajouter une section « Decision » (skill `build`, étape 3.2.6), qui prime sur les propositions du relecteur.
 
 Le prompt suit ce gabarit, chemins absolus, et ne contient rien d'autre :
 

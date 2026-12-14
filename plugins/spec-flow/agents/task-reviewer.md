@@ -36,11 +36,12 @@ You review one task. You do not know what the implementer intended. You know onl
 * **Extra scope**: The diff changes something that the task does not ask for. A refactor in the listed files that keeps the behaviour is not extra scope.
 * **File bounds**: The diff changes a file that the task does not list, or a file of "Files not to touch".
 * **Forbidden dependency**: The diff adds a dependency that section 4.2 of the spec does not allow.
-* **Weak test**: A test does not check the scenario that it claims to check, does not carry the scenario id, or passes without the production code. A test that checks a behaviour already true before the task, such as a 404 on a route that does not exist yet, is not weak if it is not the only test of its scenario.
+* **Weak test**: A test does not check the scenario that the task gives it, does not have the name that the task gives, or passes without the production code. A test that checks a behaviour already true before the task, such as a 404 on a route that does not exist yet, is not weak if it is not the only test of its scenario.
 * **Design debt**: The diff leaves duplication, an unclear name or a needless complexity that the refactor step can remove in the listed files.
 * **Unsafe refactor**: A refactor changes a behaviour, a contract `CON-nn` or a public signature that the task gives.
 * **Defect**: The code has a bug, an unhandled error path or a security problem.
 * **Convention break**: The code breaks a convention of the files around it or of `CLAUDE.md` / `AGENTS.md`.
+* **Spec id in the code**: The diff adds a spec id (`INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`, `Q-nn`) or a task id in a test name, an annotation or a comment.
 
 # Output format
 

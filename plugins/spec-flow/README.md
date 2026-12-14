@@ -161,7 +161,7 @@ docs/specs/<feature>/
     ├── spec-round-1.md
     ├── spec-round-2.md
     ├── plan-round-1.md
-    ├── build-T03-round-1.md  seulement si la relecture d'une tâche échoue
+    ├── build-T03-round-1.md  un par relecture de tâche, PASS ou FAIL
     └── drift.md              status: open | accepted
 ```
 
@@ -178,7 +178,7 @@ Les documents s'écrivent dans la langue de la documentation existante du repo. 
 | `plan.md` | Le comment : commandes, stratégie de test, fichiers à toucher et à ne pas toucher, Definition of Done, tâches `T01`, `T02`… | L'éléphant (`plan`) | `plan-spec-auditor`, `traceability`, l'implémenteur, `task-reviewer` |
 | `plan-traceability.md` | Une ligne par invariant et par scénario : tâches, tests, statut `covered`, `partial` ou `missing` | Le poisson rouge `traceability` | L'éléphant et l'utilisateur, à la gate G3 |
 | `reviews/<type>-round-<n>.md` | Les constats fusionnés d'un round de revue et la décision prise pour chacun | L'éléphant (`review`) | L'utilisateur, et l'historique |
-| `reviews/build-Tnn-round-<k>.md` | Le rapport d'un `task-reviewer` en échec | L'éléphant (`build`) | L'implémenteur relancé sur cette tâche |
+| `reviews/build-Tnn-round-<k>.md` | Le rapport d'un `task-reviewer`, PASS ou FAIL, précédé d'une section « Decision » quand l'éléphant retient une autre correction | L'éléphant (`build`) | L'implémenteur relancé sur cette tâche, et l'historique des Minor |
 | `reviews/drift.md` | Les divergences entre la spec et le code, puis tes décisions | Le poisson rouge `drift-auditor`, puis l'éléphant | L'utilisateur, à la gate G4 |
 
 ### La structure de la spec
@@ -251,9 +251,11 @@ Tasks                         T01, T02… chacune test d'abord
 
 Ces identifiants sont la colle du flow :
 - une tâche cite les `INV`, `SC` et `CON` qu'elle implémente ;
-- chaque test d'un scénario porte son `SC-nn` dans son nom ou en annotation, ce qui permet de le retrouver par une simple recherche ;
+- le plan nomme le test de chaque `SC-nn` : son fichier et son nom exact ;
 - la matrice de traçabilité relie les `INV` et les `SC` aux `T` et aux tests ;
 - une divergence de dérive cite l'identifiant qu'elle concerne.
+
+Aucun de ces identifiants n'entre dans le code : ni nom de test, ni annotation, ni commentaire. Ils repartent de 01 à chaque spec : un `SC-01` laissé dans un test répondrait aussi au `SC-01` de la feature suivante, et la vérification passerait à tort.
 
 Pendant la revue, tu réponds par codes : « applique S2-F1 à S2-F4, écarte S2-F5 ». Une réponse sans préfixe vise le round en cours.
 
@@ -302,7 +304,7 @@ Un poisson rouge est un agent du plugin, déclaré dans `agents/<nom>.md` et lan
 
 - **sa persona**, dans le corps du fichier ;
 - **son modèle** : `haiku` pour les neuf relecteurs, `opus` pour l'implémenteur ;
-- **ses outils** : les relecteurs n'ont que `Read`, `Grep` et `Glob`, et démarrent sans `CLAUDE.md` chargé (`omitClaudeMd: true`). Ils ne peuvent ni écrire ni lancer de commande : leur rapport est leur message final. Quand ce rapport doit devenir un fichier, l'éléphant l'écrit tel quel.
+- **ses outils** : les relecteurs n'ont que `Read`, `Grep` et `Glob`, et démarrent sans `CLAUDE.md` chargé (`omitClaudeMd: true`). Ils ne peuvent ni écrire ni lancer de commande : leur rapport est leur message final. Quand ce rapport doit devenir un fichier, l'éléphant l'écrit tel quel. Seule exception : il peut ajouter une section « Decision » en tête du rapport d'un `task-reviewer`.
 
 Le prompt suit un gabarit fixe et ne contient que des chemins :
 
@@ -493,14 +495,14 @@ sequenceDiagram
 
 1. **Vérifier l'entrée** : la spec doit être approuvée. L'éléphant reprend les commandes de la section « Repository tooling » du brief, après les avoir vérifiées dans le repo. Il corrige une commande fausse dans le brief. Il relève aussi dans le repo :
    - les niveaux de test et leur emplacement ;
-   - un test existant de la zone, pour reprendre sa structure et sa façon de porter un nom ou une annotation.
+   - un test existant de la zone, pour reprendre sa structure et la façon dont ses tests sont nommés.
 
    Si `plan.md` existe déjà, c'est une révision après un changement de la spec (P4) : l'éléphant ne réécrit pas le plan. Il corrige les tâches touchées. Une tâche `done` invalidée repasse à `todo`, et il te le dit. Une tâche `blocked` dont la cause est levée repasse à `todo`. Le plan repasse en `draft`, puis en revue.
 2. **Écrire `plan.md`**, avec les sections décrites en [section 4](#la-structure-du-plan) :
    - **Test strategy** dit où vit chaque niveau de test et quels identifiants il couvre ;
    - **Files to touch** est l'union des fichiers de toutes les tâches, chacun justifié par un identifiant. Un fichier absent de cette liste ne sera pas modifié ;
    - **Files not to touch** nomme ce qu'un implémenteur serait tenté de modifier : un module voisin, un fichier généré, du code partagé avec d'autres équipes ;
-   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` testé avec son identifiant, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec, l'app lancée en local avec le scénario nominal joué à la main, et une ligne par règle de contribution du brief, sauf celles qui portent sur la PR : elles ne se vérifient qu'une fois la PR ouverte, et `drift` les applique. « Commands » a une commande pour chaque check de la CI. Une règle de contribution qui demande de modifier un fichier, comme un changelog, se fait dans une tâche. Une décision `ADR: new` a aussi sa tâche, qui écrit l'ADR au format du repo, et sa ligne dans la Definition of Done. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
+   - **Definition of Done** reprend des contrôles génériques, auxquels s'ajoutent ceux propres à la feature. Les contrôles génériques sont : suite verte, checks verts, chaque `SC-nn` avec le test que sa tâche nomme, aucun identifiant de spec ni de tâche dans le code, chaque `INV-nn` vérifié par au moins un test, aucun fichier hors liste, aucune dépendance hors de la section 4.2 de la spec, l'app lancée en local avec le scénario nominal joué à la main, et une ligne par règle de contribution du brief, sauf celles qui portent sur la PR : elles ne se vérifient qu'une fois la PR ouverte, et `drift` les applique. « Commands » a une commande pour chaque check de la CI. Une règle de contribution qui demande de modifier un fichier, comme un changelog, se fait dans une tâche. Une décision `ADR: new` a aussi sa tâche, qui écrit l'ADR au format du repo, et sa ligne dans la Definition of Done. Une migration testée dans les deux sens est un exemple de contrôle propre à la feature.
 
    Chaque tâche suit ce format :
 
@@ -511,7 +513,7 @@ sequenceDiagram
    - Files: create `<path>`; modify `<path>` (<quoi>)
    - Read first: `<path:line>` — <pourquoi>
    - Test first: `<path du test>`
-     - <SC-01 : entrée, résultat attendu, nom ou annotation du test>
+     - <SC-01 : entrée, résultat attendu, nom exact du test, dans le style du repo et sans identifiant>
    - Steps:
      1. Write the tests. Run `<commande>`. Expected: fail on <raison>. <Si un test passe déjà avant le code parce que le comportement est déjà vrai, par exemple un 404 sur une route absente : nomme-le et donne la raison>
      2. <étape de code, avec les signatures et les noms exacts>
@@ -526,12 +528,17 @@ sequenceDiagram
    - elle se suffit à elle-même : jamais de « comme dans T03 » ;
    - les noms sont donnés exactement ;
    - elle ne dépend que des tâches au-dessus d'elle ;
-   - chaque `SC-nn` a un test dans une tâche, et chaque `INV-nn` est vérifié par au moins un test.
+   - chaque `SC-nn` a un test dans une tâche, et chaque `INV-nn` est vérifié par au moins un test ;
+   - elle nomme le test de chaque scénario, et ne fait entrer aucun identifiant dans le code ;
+   - elle ne prépare rien pour une tâche suivante : tout ce qu'elle crée est lu par un de ses tests, et elle passe seule chaque check ;
+   - si elle rend atteignable un chemin qu'une tâche suivante sécurise, elle écrit une garde, que cette tâche retire ;
+   - un fichier de données lu par un test vit dans les dossiers de tests ;
+   - un comportement constaté par un essai cite le code exécuté, la version et l'étendue de l'essai.
 
    Le plan ne change aucun invariant, contrat ni décision, et n'ajoute aucune dépendance que la spec n'autorise pas. Si la spec bloque, l'éléphant s'arrête et le signale.
 3. **Revue plan contre spec** par `review plan`. Si un constat remonte à la spec, `plan` s'arrête aussi.
 4. **Matrice de traçabilité.** Un poisson rouge `traceability` lit la spec et le plan, et rien d'autre. Il rend une matrice, que l'éléphant écrit telle quelle dans `plan-traceability.md`, avec une ligne par invariant et par scénario :
-   - un scénario est `covered` quand une tâche a un test qui porte son identifiant ;
+   - un scénario est `covered` quand une tâche nomme son test ;
    - un invariant est `covered` quand chaque entrée de sa colonne « Verified by » a un test.
 
    Une ligne `partial` ou `missing` se corrige dans le plan. On relance ensuite la revue du plan, puis la matrice.
@@ -582,12 +589,12 @@ flowchart TD
 
 1. **L'implémenteur** (agent `spec-flow:implementer`, sous Opus) :
    - il lit la tâche, les sections « Test strategy », « Files not to touch » et « Commands » du plan, les éléments de spec cités, la section 4.2 de la spec et les fichiers à lire ;
-   - il écrit les tests, chacun avec l'identifiant de son scénario, et vérifie qu'ils échouent pour la raison attendue. Un test peut passer avant le code si le comportement qu'il vérifie est déjà vrai, par exemple un 404 sur une route qui n'existe pas encore : il le signale dans son rapport ;
+   - il écrit les tests, chacun sous le nom que la tâche donne, et vérifie qu'ils échouent pour la raison attendue. Un test peut passer avant le code si le comportement qu'il vérifie est déjà vrai, par exemple un 404 sur une route qui n'existe pas encore : il le signale dans son rapport ;
    - il écrit le code et vérifie que les tests passent ;
    - il remanie le code de la tâche dans les fichiers listés, sans changer son comportement, et relance les tests ;
    - il lance les checks sur ses fichiers.
 
-   Il suit huit règles :
+   Il suit neuf règles :
    - il ne traite que sa tâche ;
    - il ne modifie que les fichiers listés par la tâche, et jamais un fichier de « Files not to touch » ;
    - un invariant l'emporte sur un scénario ou une étape. En cas de contradiction, il s'arrête ;
@@ -595,12 +602,13 @@ flowchart TD
    - il ne devine pas ;
    - il ne modifie ni la spec ni le plan ;
    - il ne commite pas ;
-   - il suit les règles du repo.
+   - il suit les règles du repo ;
+   - il n'écrit aucun identifiant de spec ni de tâche dans le code.
 
    Si l'une de ces règles l'empêche d'avancer, ou si rien ne tranche un choix, il répond `BLOCKED` avec sa question.
 2. **Le cas `BLOCKED`** signale un trou. S'il est dans le plan (P3), l'éléphant corrige la tâche, puis relance un nouvel implémenteur à partir de la même photo. La tâche reste `in-progress`. S'il est dans la spec (P4), la tâche passe à `blocked`, la spec et le plan repassent en `draft`, et la boucle s'arrête.
 3. **Le relecteur** (agent `spec-flow:task-reviewer`) lit la tâche, les éléments de spec cités et le fichier de diff. Il ne lance rien : l'éléphant a déjà lancé les tests et les checks, à l'étape 5, et le relecteur ne signale pas ce qu'un check détecte. Il vérifie aussi trois points : les fichiers modifiés restent dans la liste, aucun invariant n'est cassé, aucune dépendance interdite n'est ajoutée. Son verdict est FAIL s'il trouve un Blocker ou un Major.
-4. **Le cas FAIL.** L'éléphant écrit le rapport dans un fichier. Un nouvel implémenteur reçoit ce fichier comme rapport à corriger en premier. Après deux échecs, la tâche passe à `blocked`, et l'éléphant s'arrête et te montre les constats.
+4. **Le rapport et le cas FAIL.** L'éléphant écrit chaque rapport dans un fichier, PASS ou FAIL, et vérifie chaque preuve `path:line`, Minor compris, avant d'appliquer ou de relayer un constat. Une preuve fausse écarte le constat. S'il retient une autre correction que celle du relecteur, il l'écrit en tête du fichier, sous « Decision ». Un nouvel implémenteur reçoit ce fichier comme rapport à corriger en premier : la tâche et la décision priment sur les propositions du relecteur. Après deux échecs, la tâche passe à `blocked`, et l'éléphant s'arrête et te montre les constats.
 5. **La vérification**, avant la relecture. L'éléphant ne passe rien à `done` sur la foi d'un rapport. Il lance lui-même toute la suite de tests et les checks. Il le fait avant le relecteur, qui ne peut rien lancer : au premier essai, un relecteur a rendu un FAIL en devinant une erreur de PHPStan que l'outil ne produisait pas. Une régression se voit donc à la tâche qui la cause, pas à la Definition of Done. Un test en échec qui n'est pas un échec connu compte comme un verdict FAIL.
 6. **Le compte rendu.** Une ligne par tâche : les fichiers touchés et les Minor laissés ouverts.
 
@@ -613,7 +621,8 @@ Les tâches passent une par une, sans parallélisme, parce qu'elles partagent l'
 | Case | Vérification |
 |---|---|
 | Tests et checks | Il lance les commandes de « Commands » et montre leur résultat réel |
-| Chaque `SC-nn` a un test | Il cherche chaque identifiant dans les tests |
+| Chaque `SC-nn` a un test | Il vérifie que le test nommé par la tâche existe |
+| Aucun identifiant dans le code | Il cherche les identifiants de spec dans les lignes ajoutées depuis `base` |
 | Aucun fichier hors liste | Il compare `git diff --name-only <base> <photo> -- . ':!docs/specs/<feature>'` à « Files to touch » |
 | Aucune dépendance hors spec | Il compare les manifestes de dépendances entre `base` et la photo à la section 4.2 de la spec |
 | Lancement en local | Il démarre l'app avec « Run locally », joue le scénario nominal comme la case l'indique, montre le résultat réel, puis arrête l'app |
@@ -634,10 +643,10 @@ Une case qui échoue renvoie à la tâche en cause, qui repasse à `todo`. Un fi
    - Il lit la spec, puis le diff `git diff <base> <photo> -- . ':!docs/specs/<feature>'`.
    - Il n'a pas le droit de lire le plan, la matrice ni les revues : il compare la spec au code, pas au plan.
    - Il rend un rapport, que l'éléphant écrit tel quel dans `reviews/drift.md` en `status: open`, avec une ligne par divergence : identifiant, type, ce que dit la spec, ce que fait le code, preuve.
-   - Il retrouve le test de chaque scénario en cherchant son identifiant dans le repo, et cherche les chemins de code qui cassent un invariant.
+   - Il retrouve le test de chaque scénario par ce qu'il vérifie, dans les tests du diff, et cherche les chemins de code qui cassent un invariant. Il ne cherche pas d'identifiant dans le code.
    - Les types de divergence sont :
      - `missing` : aucun code pour l'identifiant ;
-     - `untested` : un scénario sans test qui porte son identifiant ;
+     - `untested` : aucun test ne vérifie le scénario ;
      - `invariant` : un chemin de code casse l'invariant ;
      - `contract` : le code s'écarte d'un contrat ;
      - `behaviour` : le code ne fait pas ce que dit un scénario ;
@@ -677,10 +686,10 @@ Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, 
 | `design-critic` | spec | Un architecte qui maintiendra la feature cinq ans | La spec, le code cité | Les décisions sans raison, une alternative plus simple, le périmètre superflu, la spec qui en dit trop, les objectifs non couverts, le couplage caché, les modes de panne |
 | `codebase-auditor` | spec | Quelqu'un qui connaît le repo | La spec, tout le repo | Les affirmations fausses sur le code, la réutilisation manquée, les conventions cassées, les liens faux du glossaire vers le code, les décisions qui contredisent une ADR ou qui en demandent une, les appelants et les consommateurs oubliés. **Une preuve `path:line` obligatoire** |
 | `readiness` | spec | Un développeur qui implémente seul demain | La spec, le code cité | Les invariants non testables ou vérifiés par rien, les scénarios orphelins ou manquants (erreurs, cas limites, rejeu, concurrence), les contrats incomplets, l'impact oublié sur d'autres services, le manque d'opérabilité, les sections supprimées ou `N/A` sans raison, les questions `blocking` |
-| `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, l'outillage du brief, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, un check de la CI sans commande, une Definition of Done invérifiable ou sans ligne pour le lancement en local et les règles de contribution, les tâches qui ne tiennent pas seules, le mauvais ordre |
+| `plan-spec-auditor` | plan | Le propriétaire de la spec | La spec, l'outillage du brief, le plan, le code cité | La couverture des `SC` et des `INV`, le périmètre en trop, la dérive de contrat, d'invariant, de décision ou de dépendance (toujours Blocker), les fichiers hors liste ou interdits, un check de la CI sans commande, une Definition of Done invérifiable ou sans ligne pour le lancement en local et les règles de contribution, les tâches qui ne tiennent pas seules, le mauvais ordre, un identifiant demandé dans le code, ce qu'une tâche prépare pour une suivante, un état intermédiaire sans garde |
 | `traceability` | plan | Un ingénieur qualité | **La spec et le plan seuls** | Il produit la matrice `INV` et `SC` → tâches → tests |
 | `implementer` | build | Un développeur qui reçoit une tâche | La tâche, la spec, le repo | Il implémente, test d'abord, dans les fichiers listés, sans casser d'invariant ni ajouter de dépendance interdite, ou il répond `BLOCKED` |
-| `task-reviewer` | build | Un relecteur qui ignore l'intention de l'implémenteur | La tâche, la spec, le diff, les règles du repo | Une tâche non faite, une dérive de contrat, un invariant cassé, du périmètre en trop, un fichier hors liste, une dépendance interdite, des tests faibles ou sans identifiant, la dette de design que le remaniement aurait dû retirer, un remaniement qui change le comportement, des défauts, des conventions cassées |
+| `task-reviewer` | build | Un relecteur qui ignore l'intention de l'implémenteur | La tâche, la spec, le diff, les règles du repo | Une tâche non faite, une dérive de contrat, un invariant cassé, du périmètre en trop, un fichier hors liste, une dépendance interdite, des tests faibles ou mal nommés, un identifiant de spec dans le code, la dette de design que le remaniement aurait dû retirer, un remaniement qui change le comportement, des défauts, des conventions cassées |
 | `drift-auditor` | drift | Un comparateur neutre | La spec, le diff depuis `base`, les règles du repo, le repo **sans le plan** | Le code manquant, les scénarios sans test, les invariants cassés, les écarts de contrat, de comportement, de décision, de dépendance ou de convention, le code non documenté |
 
 ### Pourquoi quatre relecteurs pour la spec
