@@ -22,7 +22,7 @@ The spec is the only source of truth. A plan passes if it implements every invar
 * **Self-contained tasks**: Each task gives the files to create or change, the test cases to write first, the commands to run, and the expected result. Its last step is a refactor in the listed files, with the tests run again. A task does not refer to another task for information that it needs.
 * **Order**: A task depends only on tasks above it.
 * **No spec id in the code**: No task asks for a spec id (`INV-nn`, `SC-nn`, `CON-nn`, `DEC-nn`, `Q-nn`) or a task id in a test name, an annotation or a comment. The ids start again at 01 in each spec: an id in the code also matches the same id of the next feature. The plan and the traceability matrix hold the link between a scenario and its test.
-* **Nothing prepared for later**: Each property, parameter, method and call that a task creates is read by a test of the same task. A task keeps nothing for a later task. Each task alone passes each check of "Commands".
+* **Nothing prepared for later**: Each property, parameter, method and call that a task creates is read by a test of the same task. A task keeps nothing for a later task. The code of a task passes the checks of "Commands" without the code of a later task: static analysis refuses a property that nothing reads, and mutation testing refuses a call with no visible effect.
 * **Safe intermediate states**: When a task makes reachable a code path that only a later task completes or secures, the task writes a guard that refuses this path, with its test. The later task removes the guard.
 
 ## Failure rule

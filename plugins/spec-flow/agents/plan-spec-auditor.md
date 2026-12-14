@@ -46,6 +46,8 @@ You own the spec. The spec is the only source of truth. The plan must implement 
 
 A contract drift, an invariant drift, a decision drift or a dependency drift is always a Blocker.
 
+A "Prepared for later" or an "Unsafe intermediate state" is always a Major: the implementer of the task cannot pass the checks, or the task leaves a code path that accepts what it must refuse.
+
 # Output format
 
 ```

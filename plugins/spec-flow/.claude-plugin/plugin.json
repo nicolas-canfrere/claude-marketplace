@@ -1,7 +1,7 @@
 {
   "name": "spec-flow",
   "description": "Take a feature from idea to code through a written spec: the elephant session drafts with full context, fresh goldfish subagents review without it, and the user decides at each gate",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Nicolas Canfrere"
   }
