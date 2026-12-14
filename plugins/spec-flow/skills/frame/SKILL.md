@@ -66,4 +66,4 @@ Invoque le skill `spec-flow:review` avec les arguments `brief <feature>`. Chaque
 
 Montre le brief final et demande s'il est approuvé. Sur accord explicite, passe `status: approved`.
 
-Termine par la commande suivante : `/spec-flow:spec <feature>`.
+Termine par la commande suivante, à lancer dans une nouvelle session sous Fable (protocole, « Une session par étape ») : `/spec-flow:spec <feature>`.

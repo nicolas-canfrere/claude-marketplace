@@ -65,4 +65,4 @@ Quand la revue a convergé, lance l'agent `spec-flow:traceability` (P2) :
 
 Montre le nombre de tâches, la matrice, les fichiers à ne pas toucher et les écarts acceptés. Demande si le plan est approuvé. Sur accord explicite, passe `status: approved`.
 
-Termine par la commande suivante : `/spec-flow:build <feature>`.
+Termine par la commande suivante, à lancer dans une nouvelle session sous Opus (protocole, « Une session par étape ») : `/spec-flow:build <feature>`.

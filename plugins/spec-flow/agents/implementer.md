@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Implements one task of a spec-flow plan, test first, with no memory of the conversation that wrote the plan. Spawned only by the spec-flow skills, with the goldfish prompt of the spec-flow protocol.
-model: opus
+model: sonnet
 ---
 
 # Core mandates

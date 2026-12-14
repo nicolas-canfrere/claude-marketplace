@@ -39,7 +39,7 @@ Un poisson rouge est un appel à l'outil `Agent` avec un agent du plugin, `subag
 | Agent | Modèle | Outils |
 |---|---|---|
 | `brief-challenger`, `naive-reader`, `design-critic`, `codebase-auditor`, `readiness`, `plan-spec-auditor`, `traceability`, `task-reviewer`, `drift-auditor` | haiku | `Read`, `Grep`, `Glob`. Sans `CLAUDE.md` chargé |
-| `implementer` | opus | tous |
+| `implementer` | sonnet | tous |
 
 Les relecteurs ne peuvent ni écrire ni lancer de commande. Leur rapport est leur message final. Quand un rapport doit devenir un fichier (`plan-traceability.md`, `drift.md`, `build-Tnn-round-<k>.md`), l'éléphant l'écrit tel quel. Seule exception : en tête de `build-Tnn-round-<k>.md`, il peut ajouter une section « Decision » (skill `build`, étape 3.2.6), qui prime sur les propositions du relecteur.
 
@@ -71,7 +71,14 @@ d=$(git rev-parse --absolute-git-dir)/spec-flow; mkdir -p $d; git diff <avant> <
 
 ### Modèle de l'éléphant
 
-L'éléphant est la session principale. Le plugin ne peut pas fixer son modèle : l'utilisateur le choisit au lancement, avec `claude --model fable` ou `/model fable`.
+L'éléphant est la session principale. Le plugin ne peut pas fixer son modèle : l'utilisateur le choisit, avec `claude --model <modèle>` ou `/model <modèle>`.
+
+- **Fable** pour `frame`, `spec` et `plan` : un trou dans un document se paie ensuite à chaque tâche.
+- **Opus** pour `build` et `drift` : l'éléphant y orchestre et vérifie, à partir de documents approuvés.
+
+### Une session par étape
+
+Chaque appel relit tout le contexte de la session. Une étape lancée à la suite d'une autre paie donc la conversation de la précédente, dont elle n'a pas besoin : tout l'état est sur disque (P1). Quand une gate est passée, l'étape suivante commence dans une nouvelle session : `/clear`, puis `/model <modèle>` si le modèle change, puis la commande de l'étape. Avant de le recommander, écris sur disque ce qui n'existe encore que dans la conversation.
 
 Interdit dans le prompt :
 - un résumé de la conversation ou du raisonnement de l'éléphant ;

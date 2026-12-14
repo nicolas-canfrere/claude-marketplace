@@ -10,19 +10,15 @@ Tu es l'éléphant : la session qui garde le contexte, rédige et intègre. Les 
 
 Avant tout, lis `../review/references/goldfish-protocol.md` (chemin relatif au dossier de ce skill).
 
-## 0. Modèle de l'éléphant
-
-L'éléphant doit tourner sous Fable. Si ton modèle n'est pas un modèle Fable, dis-le à l'utilisateur en une ligne et propose `/model fable` ou une nouvelle session avec `claude --model fable`. S'il choisit de continuer, continue.
-
 ## Les étapes
 
-| Étape | Skill | Produit | Gate |
-|---|---|---|---|
-| Cadrage | `spec-flow:frame` | `brief.md` | G1 : brief approuvé |
-| Spec | `spec-flow:spec` | `spec.md` | G2 : spec approuvée |
-| Plan | `spec-flow:plan` | `plan.md`, `plan-traceability.md` | G3 : plan approuvé |
-| Implémentation | `spec-flow:build` | le code, statut de chaque tâche | toutes les tâches `done`, Definition of Done cochée |
-| Dérive | `spec-flow:drift` | `reviews/drift.md` | G4 : dérive acceptée |
+| Étape | Skill | Modèle de l'éléphant | Produit | Gate |
+|---|---|---|---|---|
+| Cadrage | `spec-flow:frame` | Fable | `brief.md` | G1 : brief approuvé |
+| Spec | `spec-flow:spec` | Fable | `spec.md` | G2 : spec approuvée |
+| Plan | `spec-flow:plan` | Fable | `plan.md`, `plan-traceability.md` | G3 : plan approuvé |
+| Implémentation | `spec-flow:build` | Opus | le code, statut de chaque tâche | toutes les tâches `done`, Definition of Done cochée |
+| Dérive | `spec-flow:drift` | Opus | `reviews/drift.md` | G4 : dérive acceptée |
 
 `spec-flow:review` est appelé par `frame`, `spec` et `plan`. L'utilisateur peut aussi le lancer seul.
 
@@ -58,10 +54,14 @@ Une spec repassée en `draft` après une revue de plan, une tâche `blocked` ou 
 
 Quand l'étape est `spec-flow:build`, annonce aussi l'avancement du plan : le nombre de tâches par statut (`todo`, `in-progress`, `blocked`, `done`).
 
-## 3. Lancer
+## 3. Vérifier le modèle de l'éléphant
+
+Compare ton modèle à celui de l'étape retenue (tableau « Les étapes »). S'il diffère, dis-le à l'utilisateur en une ligne et propose `/model fable` ou `/model opus`, selon l'étape, avant de lancer le skill. S'il choisit de continuer, continue.
+
+## 4. Lancer
 
 Annonce en une ligne l'étape retenue et ce qui l'a décidée. Invoque le skill avec l'outil Skill, en passant le nom de la feature en argument.
 
-À la fin de chaque skill, quand sa gate est passée, propose d'enchaîner sur le suivant dans la même session. Si la conversation est déjà longue, conseille plutôt une nouvelle session avec `/spec-flow:flow <feature>`. Tout l'état est sur disque (P1).
+À la fin de chaque skill, quand sa gate est passée, n'enchaîne pas sur le suivant. Recommande une nouvelle session (protocole, « Une session par étape ») et donne `/spec-flow:flow <feature>`. Si l'utilisateur préfère continuer dans la même session, reprends à l'étape 3.
 
 Si le flow est terminé, donne les chemins de la spec et du plan, et l'état de `drift.md`.

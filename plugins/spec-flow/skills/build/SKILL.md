@@ -85,4 +85,4 @@ Quand toutes les tâches sont `done`, vérifie chaque ligne de la section « Def
 
 Coche une ligne seulement quand sa vérification passe. Si une ligne échoue, ne passe pas à la suite : trouve la tâche en cause, repasse-la à `todo`, et reprends l'étape 3 pour elle. Un fichier modifié hors de « Files to touch » sans raison se retire ; s'il est nécessaire, le plan doit l'ajouter, avec l'accord de l'utilisateur.
 
-Termine par la commande suivante : `/spec-flow:drift <feature>`.
+Termine par la commande suivante, à lancer dans une nouvelle session sous Opus (protocole, « Une session par étape ») : `/spec-flow:drift <feature>`.

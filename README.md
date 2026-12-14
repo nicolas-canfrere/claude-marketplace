@@ -103,9 +103,9 @@ Takes a feature from idea to code through a written spec, with the elephant and 
 - `build`: runs one goldfish implementer and one goldfish reviewer per task, and tracks each task as `todo`, `in-progress`, `blocked` or `done`;
 - `drift`: compares the delivered code with the approved spec.
 
-The spec is the only source of truth: a gap found in the plan or the code goes back to the spec first. The plugin calls no Superpowers or EGM skill. Reviewers run on Haiku with read-only tools, the implementer runs on Opus. The full documentation is in [`plugins/spec-flow/README.md`](plugins/spec-flow/README.md), in French.
+The spec is the only source of truth: a gap found in the plan or the code goes back to the spec first. The plugin calls no Superpowers or EGM skill. Reviewers run on Haiku with read-only tools, the implementer runs on Sonnet. The full documentation is in [`plugins/spec-flow/README.md`](plugins/spec-flow/README.md), in French.
 
-Requirements: git, and a session on Fable for the elephant (`claude --model fable`).
+Requirements: git, and a session on Fable for the elephant in `frame`, `spec` and `plan`, then on Opus in `build` and `drift` (`/model fable`, `/model opus`). Start a new session for each stage.
 
 ## Structure
 

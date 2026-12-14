@@ -53,4 +53,4 @@ Montre ce qui a changé depuis la première version, les questions `non-blocking
 
 Propose d'ouvrir une PR avec le brief et la spec seuls, pour une relecture humaine avant le plan. Ne la crée pas sans accord.
 
-Termine par la commande suivante : `/spec-flow:plan <feature>`.
+Termine par la commande suivante, à lancer dans une nouvelle session sous Fable (protocole, « Une session par étape ») : `/spec-flow:plan <feature>`.

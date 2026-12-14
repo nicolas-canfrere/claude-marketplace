@@ -303,7 +303,7 @@ En pratique, un choix fait en conversation n'existe pas tant qu'il n'est pas éc
 Un poisson rouge est un agent du plugin, déclaré dans `agents/<nom>.md` et lancé avec l'outil `Agent` et `subagent_type: spec-flow:<nom>`. Ce n'est jamais un `fork`, qui hériterait du contexte. Le fichier de l'agent porte trois choses :
 
 - **sa persona**, dans le corps du fichier ;
-- **son modèle** : `haiku` pour les neuf relecteurs, `opus` pour l'implémenteur ;
+- **son modèle** : `haiku` pour les neuf relecteurs, `sonnet` pour l'implémenteur ;
 - **ses outils** : les relecteurs n'ont que `Read`, `Grep` et `Glob`, et démarrent sans `CLAUDE.md` chargé (`omitClaudeMd: true`). Ils ne peuvent ni écrire ni lancer de commande : leur rapport est leur message final. Quand ce rapport doit devenir un fichier, l'éléphant l'écrit tel quel. Seule exception : il peut ajouter une section « Decision » en tête du rapport d'un `task-reviewer`.
 
 Le prompt suit un gabarit fixe et ne contient que des chemins :
@@ -332,7 +332,7 @@ Si le poisson rouge a besoin d'une information, elle doit être dans un fichier 
 
 Chaque round crée de nouveaux agents. Un agent relancé avec `SendMessage` garde ce qu'il a lu : ce n'est plus un poisson rouge.
 
-**Et l'éléphant ?** Ce n'est pas un agent : c'est la session principale, la seule qui a la conversation avec toi. Le plugin ne peut pas fixer son modèle. Le champ `model` d'un SKILL.md ne vaut que pour le tour où tu tapes la commande, et pas quand un skill en lance un autre. Lance donc la session avec `claude --model fable`, ou tape `/model fable`. `flow` vérifie le modèle au démarrage et te prévient s'il ne s'agit pas de Fable.
+**Et l'éléphant ?** Ce n'est pas un agent : c'est la session principale, la seule qui a la conversation avec toi. Le plugin ne peut pas fixer son modèle. Le champ `model` d'un SKILL.md ne vaut que pour le tour où tu tapes la commande, et pas quand un skill en lance un autre. Choisis-le donc toi-même, avec `claude --model <modèle>` ou `/model <modèle>` : Fable pour `frame`, `spec` et `plan`, Opus pour `build` et `drift`. `flow` compare ton modèle à celui de l'étape et te prévient s'ils diffèrent.
 
 ### P3 — Une question d'un poisson rouge est un défaut du document
 
@@ -376,7 +376,7 @@ L'éléphant ne passe jamais un `status` à `approved` de lui-même. Il le fait 
 3. Il lit le front matter des fichiers et applique la table de la [section 10](#10-reprendre-un-flow-interrompu).
 4. Il annonce en une ligne l'étape retenue et ce qui l'a décidée, puis invoque le skill avec l'outil Skill.
 
-À la fin de chaque gate, il propose d'enchaîner dans la même session. Si la conversation est longue, il conseille plutôt une nouvelle session : tout l'état est sur disque.
+À la fin de chaque gate, il recommande une nouvelle session pour l'étape suivante : `/clear`, puis `/model` si le modèle change. Chaque appel relit tout le contexte de la session, et tout l'état est sur disque : continuer dans la même session coûte plus sans rien apporter. Tu peux quand même choisir de continuer.
 
 ### 6.2 `frame` — le cadrage
 
@@ -587,7 +587,7 @@ flowchart TD
     K --> N([tâche suivante])
 ```
 
-1. **L'implémenteur** (agent `spec-flow:implementer`, sous Opus) :
+1. **L'implémenteur** (agent `spec-flow:implementer`, sous Sonnet) :
    - il lit la tâche, les sections « Test strategy », « Files not to touch » et « Commands » du plan, les éléments de spec cités, la section 4.2 de la spec et les fichiers à lire ;
    - il écrit les tests, chacun sous le nom que la tâche donne, et vérifie qu'ils échouent pour la raison attendue. Un test peut passer avant le code si le comportement qu'il vérifie est déjà vrai, par exemple un 404 sur une route qui n'existe pas encore : il le signale dans son rapport ;
    - il écrit le code et vérifie que les tests passent ;
@@ -677,7 +677,7 @@ Chaque relecteur est un agent du plugin, dans `agents/<nom>.md`. Sa persona est 
 - **Audit vectors** : les catégories de défauts qu'il cherche ;
 - **Output format** : un format fixe, qui se termine par un verdict `PASS` ou `FAIL`.
 
-Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, qui tourne sous **Opus** avec tous les outils.
+Tous tournent sous **Haiku** avec `Read`, `Grep` et `Glob`, sauf `implementer`, qui tourne sous **Sonnet** avec tous les outils.
 
 | Agent | Étape | Il joue | Il lit | Il cherche |
 |---|---|---|---|---|
@@ -787,7 +787,7 @@ Les gabarits du brief, de la spec et du plan sont dans `skills/review/references
 
 ### Changer le modèle d'un agent
 
-Modifie le champ `model` de `agents/<nom>.md` : `haiku`, `sonnet`, `opus` ou `fable`. Si un relecteur sous Haiku manque des constats graves, c'est le premier réglage à essayer.
+Modifie le champ `model` de `agents/<nom>.md` : `haiku`, `sonnet`, `opus` ou `fable`. Si un relecteur sous Haiku manque des constats graves, c'est le premier réglage à essayer. Si l'implémenteur sous Sonnet répond souvent `BLOCKED` ou échoue souvent à la relecture sur des tâches bien écrites, repasse-le sous `opus`.
 
 ### Changer les exigences de qualité
 
@@ -852,7 +852,7 @@ spec-flow/agents/                     haiku, Read/Grep/Glob, sans CLAUDE.md
 ├── traceability.md
 ├── task-reviewer.md
 ├── drift-auditor.md
-└── implementer.md                    opus, tous les outils
+└── implementer.md                    sonnet, tous les outils
 ```
 
 Les skills trouvent les références partagées par un chemin relatif à leur propre dossier : `../review/references/…`.
