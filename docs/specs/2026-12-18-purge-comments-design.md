@@ -68,6 +68,7 @@ Tout commentaire est supprimé, sauf :
 - Un doute sur E1 à E4 mène à la suppression. Un doute sur E5 mène à la conservation, car supprimer l'annotation change le résultat d'un outil.
 - « IMPORTANT », « do not remove » et les longues justifications ne prouvent rien. Le sous-agent lit le code concerné et l'historique Git avant de juger.
 - Dans un bloc mixte, la prose part et les annotations restent : `@param list<int> $ids The ids to load` devient `@param list<int> $ids`.
+- Un `@param`, `@return` ou `@var` PHPDoc dont le type répète le type natif n'apporte rien à un outil : il ne relève pas de E5 et part avec sa prose. Le script compare les deux types, et protège le tag s'ils diffèrent.
 - Aucun commentaire n'est reformulé pour être sauvé.
 - Le code commenté est supprimé.
 - Un TODO est supprimé et reporté, sauf s'il relève de E4.

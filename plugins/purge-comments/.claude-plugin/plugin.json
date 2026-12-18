@@ -1,7 +1,7 @@
 {
   "name": "purge-comments",
   "description": "Delete the code comments left by coding agents, prove that the code did not change, and report the constraints they carried",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Nicolas Canfrere"
   }

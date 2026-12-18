@@ -150,6 +150,31 @@ TOOL_CASES = [
     ("a.ts", "// Tell prettier-ignore to skip\nf();\n", "f();\n", "identical"),
 ]
 
+def php(doc, code):
+    return "<?php\n" + (f"/** {doc} */\n" if doc else "") + code + "\n"
+
+
+SIGNATURE = "#[A(x: [1], y: ')')]\npublic static function f(#[\\SensitiveParameter] ?string $a, int|Foo $b = 1, string ...$c): ?Bar {}"
+CONSTRUCTOR = "public function __construct(private readonly ?string $kid, private array $members = []) {}"
+NATIVE_TYPE_CASES = [
+    ("@return Bar|null the bar", SIGNATURE, "identical"),
+    ("@param string|null $a the a", SIGNATURE, "identical"),
+    ("@param Foo|int $b the b", SIGNATURE, "identical"),
+    ("@param string ...$c the c", SIGNATURE, "identical"),
+    ("@param string|null $kid the kid", CONSTRUCTOR, "identical"),
+    ("@var string the name", "private const string NAME = 'a';", "identical"),
+    ("@var ?int the size", "private static ?int $size = null;", "identical"),
+    ("@return Bar the bar", SIGNATURE, "rejected"),
+    ("@param non-empty-string $a the a", SIGNATURE, "rejected"),
+    ("@param string|null $z the z", SIGNATURE, "rejected"),
+    ("@param array<string, int> $members the members", CONSTRUCTOR, "rejected"),
+    ("@param int $a the a", "function f($a) {}", "rejected"),
+    ("@return int the a", "function f() {}", "rejected"),
+    ("@var list<int>", "private array $a;", "rejected"),
+    ("@var Foo $x", "$x = g();", "rejected"),
+    ("@throws Foo", SIGNATURE, "rejected"),
+]
+
 
 class VerifyTest(unittest.TestCase):
     def check(self, cases):
@@ -181,6 +206,13 @@ class VerifyTest(unittest.TestCase):
         for name, comment, expected in EXTRACTED:
             with self.subTest(comment=comment):
                 self.assertEqual(expected, verify_comments.annotations(name, comment))
+
+    def test_accepts_the_removal_of_a_tag_that_repeats_the_native_type(self):
+        self.check([("a.php", php(doc, code), php("", code), expected) for doc, code, expected in NATIVE_TYPE_CASES])
+
+    def test_protects_a_tag_whose_native_type_belongs_to_another_function(self):
+        before = php("@return int", "function f(): int {}") + "/** @return int */\nfunction g() {}\n"
+        self.check([("a.php", before, "<?php\nfunction f(): int {}\nfunction g() {}\n", "rejected")])
 
     def test_names_the_lost_annotation(self):
         _, reason = verify_comments.verify("a.py", b"x = 1  # noqa: E501\n", b"x = 1\n")

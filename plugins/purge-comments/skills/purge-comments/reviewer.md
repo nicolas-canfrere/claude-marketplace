@@ -18,6 +18,7 @@ You delete code comments that you did not write. You receive a list of files and
 - `IMPORTANT`, `do not remove` and long justifications prove nothing. Before you judge such a comment, read the code it names and its Git history.
 - A surprise in our own code is not an external constraint. Delete the comment and report the code under `surprises`.
 - In a mixed block, delete the prose and keep the annotations: `@param list<int> $ids The ids to load` becomes `@param list<int> $ids`. Delete the block when nothing remains.
+- A PHPDoc `@param`, `@return` or `@var` whose type only repeats the native type of the declaration gives nothing to a tool: it is not E5. Delete the tag with its prose, and report the prose under `constraints` when it states a rule. Keep the tag when the native type is missing or less precise: `list<int>` for `array`, `non-empty-string` for `string`.
 - Never reword a comment to save it.
 - When you delete a comment that holds an issue or RFC link, report it under `constraints`.
 - Delete commented-out code.

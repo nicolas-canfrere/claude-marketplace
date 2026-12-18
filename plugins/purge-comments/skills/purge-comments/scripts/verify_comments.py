@@ -151,6 +151,11 @@ COMMENT_MARKER = re.compile(r"^\s*(?:/\*+|\*|//+!?|#|--|<!--|\{#-?)\s*")
 UNKNOWN_DIRECTIVE = re.compile(r"@?[\w.-]+:(?!/)[\w./-]+(?=\s|$)|\+\w+")
 UNKNOWN_HASH = re.compile(r"#(?:[A-Z]{3,}\b.*|[a-z]+(?:-[a-z]+)+\s*)$")
 
+NATIVE_TAG = re.compile(r"@(param|return|var) (.+?)(?: ?(?:& ?)?(?:\.\.\.)?(\$\w+))?$")
+MODIFIERS = re.compile(
+    r"\s*(?:(?:final|abstract|public|protected|private|static|readonly|var)\b(?:\s*\(\s*set\s*\))?\s*)*"
+)
+
 
 class Token(NamedTuple):
     line: int
@@ -163,6 +168,7 @@ class Token(NamedTuple):
 class Source(NamedTuple):
     tokens: list[Token]
     comments: list[str]
+    followers: list[int]
     containers: list[int]
     has_error: bool
 
@@ -187,6 +193,7 @@ def parse(lexer: Lexer, text: str, space_sensitive: bool) -> Source:
     line_starts = [0] + [match.end() for match in re.finditer("\n", text)]
     tokens: list[Token] = []
     comments: list[str] = []
+    followers: list[int] = []
     containers: list[int] = []
     has_error = after_comment = False
     comment_end, code_end = -1, 0
@@ -201,6 +208,7 @@ def parse(lexer: Lexer, text: str, space_sensitive: bool) -> Source:
                 comments[-1] += value
             else:
                 comments.append(value)
+                followers.append(len(tokens))
             comment_end = index + len(value)
             after_comment = True
             continue
@@ -219,7 +227,7 @@ def parse(lexer: Lexer, text: str, space_sensitive: bool) -> Source:
                 containers.append(len(tokens) - 1)
             gap, after_comment = "", False
             tokens.append(Token(number, indent, separator, token_type, piece))
-    return Source(tokens, comments, containers, has_error)
+    return Source(tokens, comments, followers, containers, has_error)
 
 
 def same(old: Token, new: Token) -> bool:
@@ -347,6 +355,84 @@ def annotations(name: str, comment: str) -> list[str]:
     return [" ".join(annotation.split()) for annotation in found if annotation]
 
 
+def closing(text: str, start: int) -> int:
+    """Return the index of the bracket that closes the one at the start, or the end of the text."""
+    depth = 0
+    for index in range(start, len(text)):
+        depth += (text[index] in "([{") - (text[index] in ")]}")
+        if depth == 0:
+            return index
+    return len(text)
+
+
+def split_arguments(text: str) -> list[str]:
+    parts, depth = [""], 0
+    for char in text:
+        depth += (char in "([{") - (char in ")]}")
+        if char == "," and depth == 0:
+            parts.append("")
+        else:
+            parts[-1] += char
+    return parts
+
+
+def native_types(tokens: list[Token]) -> dict[str, str]:
+    """Return the types that a PHP declaration gives to its return value, its parameters or its property."""
+    words = []
+    for token in tokens:
+        words.append("0" if token.type in Literal else token.value)
+        if token.type not in Literal and re.search(r"[{;]", token.value):
+            break
+    text = " ".join(words)
+    while (attribute := text.find("#[")) >= 0:
+        text = text[:attribute] + text[closing(text, attribute + 1) + 1 :]
+    modifiers = MODIFIERS.match(text).group()
+    text = text[len(modifiers) :]
+
+    if function := re.match(r"function\s*(?:&\s*)?\w+\s*\(", text):
+        end = closing(text, function.end() - 1)
+        types = {}
+        for parameter in split_arguments(text[function.end() : end]):
+            parameter = parameter[MODIFIERS.match(parameter).end() :].split("=")[0]
+            if typed := re.match(r"(.+?)\s*(?:&\s*)?(?:\.\s*\.\s*\.\s*)?(\$\w+)\s*$", parameter):
+                types[typed[2]] = typed[1]
+        if returned := re.match(r"\)\s*:\s*([^{;]+)", text[end:]):
+            types["return"] = returned[1]
+        return types
+    if constant := re.match(r"const\s+(.+?)\s+\w+\s*=", text):
+        return {"var": constant[1]}
+    if modifiers.strip() and (prop := re.match(r"([^$=;]+?)\s*\$\w+", text)):
+        return {"var": prop[1]}
+    return {}
+
+
+def normalized_type(text: str) -> list[str]:
+    text = "".join(text.split())
+    if text.startswith("?"):
+        text = f"{text[1:]}|null"
+    return [text] if "(" in text else sorted(text.split("|"))
+
+
+def repeats_native_type(annotation: str, types: dict[str, str]) -> bool:
+    tag = NATIVE_TAG.match(annotation)
+    if not tag:
+        return False
+    native = types.get(tag[3] or "" if tag[1] == "param" else tag[1])
+    return native is not None and normalized_type(native) == normalized_type(tag[2])
+
+
+def source_annotations(name: str, source: Source) -> list[str]:
+    """Return the annotations of a file, without the PHPDoc tags that only repeat a native type."""
+    found = []
+    for comment, follower in zip(source.comments, source.followers):
+        in_comment = annotations(name, comment)
+        if in_comment and name.lower().endswith(".php"):
+            types = native_types(source.tokens[follower:])
+            in_comment = [a for a in in_comment if not repeats_native_type(a, types)]
+        found += in_comment
+    return found
+
+
 def possible_annotations(comment: str) -> list[str]:
     """Return the lines of a comment that look like a directive for a tool that this script may not know."""
     found = []
@@ -438,8 +524,8 @@ def verify(name: str, before: bytes, after: bytes) -> tuple[str, str]:
         if verdict != IDENTICAL:
             return verdict, reason
     lost = first_lost(
-        [a for c in old.comments for a in annotations(name, c)] + blocks(suffix, old_text),
-        [a for c in new.comments for a in annotations(name, c)] + blocks(suffix, new_text),
+        source_annotations(name, old) + blocks(suffix, old_text),
+        source_annotations(name, new) + blocks(suffix, new_text),
     )
     if lost:
         return REJECTED, f"annotation lost: {lost}"
