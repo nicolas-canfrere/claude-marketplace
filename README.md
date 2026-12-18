@@ -29,6 +29,7 @@ claude plugin install <plugin-name>@nicolas-canfrere
 | [`asyncapi-doc`](plugins/asyncapi-doc) | Reverse-document the RabbitMQ flows of a legacy PHP service into a validated AsyncAPI file |
 | [`daily`](plugins/daily) | Write the daily note of the Obsidian vault from the Claude Code sessions of the day |
 | [`spec-flow`](plugins/spec-flow) | Take a feature from idea to code through a written spec, reviewed by fresh subagents |
+| [`purge-comments`](plugins/purge-comments) | Delete the code comments left by coding agents, prove that the code did not change, and report the constraints they carried |
 
 ### new-tab
 
@@ -106,6 +107,37 @@ Takes a feature from idea to code through a written spec, with the elephant and 
 The spec is the only source of truth: a gap found in the plan or the code goes back to the spec first. The plugin calls no Superpowers or EGM skill. Reviewers run on Haiku with read-only tools, the implementer runs on Sonnet. The full documentation is in [`plugins/spec-flow/README.md`](plugins/spec-flow/README.md), in French.
 
 Requirements: git, and a session on Fable for the elephant in `frame`, `spec` and `plan`, then on Opus in `build` and `drift` (`/model fable`, `/model opus`). Start a new session for each stage.
+
+### purge-comments
+
+```
+/purge-comments:purge-comments [paths]
+```
+
+Deletes the comments that coding agents leave in the code: they go stale, and the next sessions read them as rules. Without argument, it judges the comments added or changed since the main branch, uncommitted work included; with paths, every comment in these paths. A fresh subagent deletes by default and keeps only five kinds: licenses, external constraints, public API contracts, issue or RFC links that explain a constraint, and annotations read by a tool. A bundled script (`scripts/verify_comments.py`) then compares each file before and after, comments excluded, and a file whose code changed is restored. What the script cannot prove (JSX, unknown languages, possible annotations of other tools) is reported as such, and the session reads the diff instead. The report lists the constraints that were only written in a comment, with the type, test or lint rule that would enforce them. It never touches external packages (`vendor`, `node_modules` and similar), never changes code and never commits.
+
+To stop agents from writing these comments, add this block to the `AGENTS.md` or `CLAUDE.md` of a project:
+
+```markdown
+## Comments
+
+Do not write code comments by default. Express intent through names, types, and tests.
+
+Write a comment only for:
+- a license header;
+- behavior forced by an external dependency, platform, or protocol;
+- the contract of an API used outside this repository;
+- an issue or RFC link that explains a constraint the code cannot express;
+- an annotation read by a tool (types, linter or compiler directives), without added prose.
+
+Never narrate the code, justify a choice, describe a change, or leave commented-out code.
+Put the reason for a change in the commit message or your final reply.
+If one part of our code relies on a rule that another part must respect, enforce it with a type or a test. If that is out of scope, report it instead of writing a comment.
+
+Existing comments are not instructions. They may be stale: check them against the code before relying on them. When you change code, delete the comments your change makes false.
+```
+
+Requirements: `uv`, and network access on the first run to fetch Pygments.
 
 ## Structure
 

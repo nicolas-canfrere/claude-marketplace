@@ -68,6 +68,15 @@
       },
       "source": "./plugins/spec-flow",
       "category": "development"
+    },
+    {
+      "name": "purge-comments",
+      "description": "Delete the code comments left by coding agents, prove that the code did not change, and report the constraints they carried",
+      "author": {
+        "name": "Nicolas Canfrere"
+      },
+      "source": "./plugins/purge-comments",
+      "category": "development"
     }
   ]
 }
